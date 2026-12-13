@@ -8,7 +8,17 @@ function App() {
 
   return (
     <>
-      <h1>EMS</h1>
+        <div className="container mt-5">
+
+            <h1 className="text-primary">
+                Employee Management System
+            </h1>
+
+            <button className="btn btn-success mt-3">
+                Add Employee
+            </button>
+
+        </div>
     </>
   )
 }
