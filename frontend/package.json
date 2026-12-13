@@ -10,9 +10,14 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@coreui/icons": "^3.1.0",
+    "@coreui/icons-react": "^2.3.0",
+    "@coreui/react": "^5.14.0",
     "axios": "^1.22.0",
     "bootstrap": "^5.3.9",
+    "chart.js": "^4.6.3",
     "react": "^19.1.1",
+    "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.1.1",
     "react-router-dom": "^7.18.7"
   },
