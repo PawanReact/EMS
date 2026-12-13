@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee List</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h1>Employee Management System</h1>
+
+    <h2>All Employees</h2>
+    <form th:action="@{/logout}" method="post" class="logout-btn">
+        <button type="submit">Logout</button>
+    </form>
+    <a href="/" class="add-btn">+ Add New Employee</a>
+
+    <p id="message"></p>
+
+    <table id="employeeTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Department</th>
+            <th>Salary</th>
+            <th>Joining Date</th>
+        </tr>
+        </thead>
+
+        <tbody id="employeeTableBody">
+        </tbody>
+    </table>
+
+</div>
+
+<script src="/js/employee-list.js"></script>
+
+</body>
+</html>
