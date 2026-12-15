@@ -6,11 +6,14 @@ import Sidebar from './components/Sidebar';
 import Login from './pages/Login';
 import Registration from './pages/Registration';
 import Dashboard from './pages/Dashboard';
-import Employee from './pages/Employee';
+import EmployeeList from './pages/EmployeeList.jsx';
 import Department from './pages/Department';
 import Attendance from './pages/Attendance';
 import Leave from './pages/Leave';
 import Payroll from './pages/Payroll';
+import AddEmployee from './pages/AddEmployee';
+import EditEmployee from "./pages/EditEmployee";
+import EmployeeDetail from "./pages/EmployeeDetail.jsx";
 
 function AdminLayout() {
     return (
@@ -24,11 +27,14 @@ function AdminLayout() {
             >
                 <Routes>
                     <Route path="/dashboard" element={<Dashboard />} />
-                    <Route path="/employee" element={<Employee />} />
+                    <Route path="/employee-list" element={<EmployeeList />} />
                     <Route path="/department" element={<Department />} />
                     <Route path="/attendance" element={<Attendance />} />
                     <Route path="/leave" element={<Leave />} />
                     <Route path="/payroll" element={<Payroll />} />
+                    <Route path="/employee/add-employee" element={<AddEmployee />} />
+                    <Route path="/employee/edit-employee/:id" element={<EditEmployee />} />
+                    <Route path="/employee/employee-detail/:id" element={<EmployeeDetail />} />
                 </Routes>
             </main>
 

@@ -1,46 +1,65 @@
-
 package com.example.exampleSpring.config;
-
-import com.example.exampleSpring.service.CustomUserDetailsServiceImpl;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.web.SecurityFilterChain;
+
+// Add these two imports
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.SecurityFilterChain;
+
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
 
-    private final CustomUserDetailsServiceImpl userDetailsService;
-
-    public SecurityConfig(
-            CustomUserDetailsServiceImpl userDetailsService) {
-
-        this.userDetailsService = userDetailsService;
-    }
-
-    // Password Encoder
+    // Password Encoder Bean
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // Authentication Provider
+    // CORS Configuration
     @Bean
-    public AuthenticationProvider authenticationProvider() {
+    public CorsConfigurationSource corsConfigurationSource() {
 
-        DaoAuthenticationProvider provider =
-                new DaoAuthenticationProvider(userDetailsService);
+        CorsConfiguration configuration = new CorsConfiguration();
 
-        provider.setPasswordEncoder(passwordEncoder());
+        configuration.setAllowedOrigins(
+                List.of("http://localhost:5173")
+        );
 
-        return provider;
+        configuration.setAllowedMethods(
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "DELETE",
+                        "PATCH",
+                        "OPTIONS"
+                )
+        );
+
+        configuration.setAllowedHeaders(
+                List.of("*")
+        );
+
+        configuration.setAllowCredentials(false);
+
+        UrlBasedCorsConfigurationSource source =
+                new UrlBasedCorsConfigurationSource();
+
+        source.registerCorsConfiguration("/**", configuration);
+
+        return source;
     }
 
     // Security Configuration
@@ -49,34 +68,21 @@ public class SecurityConfig {
             HttpSecurity http) throws Exception {
 
         http
-                .authenticationProvider(authenticationProvider())
+                .cors(cors -> cors
+                        .configurationSource(corsConfigurationSource())
+                )
+
+                .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/login",
-                                "/register",
-                                "/api/auth/register",
-                                "/css/**",
-                                "/js/**"
-                        ).permitAll()
-
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                 )
 
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .loginProcessingUrl("/login")
-                        .usernameParameter("email")
-                        .passwordParameter("password")
-                        .defaultSuccessUrl("/employees-page", true)
-                        .permitAll()
-                )
+                .formLogin(form -> form.disable())
 
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout")
-                        .permitAll()
-                );
+                .httpBasic(basic -> basic.disable())
+
+                .logout(logout -> logout.disable());
 
         return http.build();
     }

@@ -1,3 +1,4 @@
+
 package com.example.exampleSpring.entity;
 
 import jakarta.persistence.*;
@@ -6,24 +7,40 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name="employee")
+@Table(name = "employee")
 public class Employee {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
+
     @Column(nullable = false, length = 100)
     private String name;
+
     @Column(nullable = false, unique = true, length = 100)
     private String email;
+
     @Column(length = 15)
     private String phone;
+
     @Column(length = 50)
     private String department;
+
+    // New Field: Designation
+    @Column(length = 100)
+    private String designation;
+
+    // New Field: Profile Photo Path
+    @Column(name = "profile_photo", length = 500)
+    private String profilePhoto;
+
     @Column(precision = 10, scale = 2)
     private BigDecimal salary;
+
     @Column(name = "joining_date")
     private LocalDate joiningDate;
-    public Employee(){
+
+    public Employee() {
 
     }
 
@@ -65,6 +82,24 @@ public class Employee {
 
     public void setDepartment(String department) {
         this.department = department;
+    }
+
+    // Designation Getter and Setter
+    public String getDesignation() {
+        return designation;
+    }
+
+    public void setDesignation(String designation) {
+        this.designation = designation;
+    }
+
+    // Profile Photo Getter and Setter
+    public String getProfilePhoto() {
+        return profilePhoto;
+    }
+
+    public void setProfilePhoto(String profilePhoto) {
+        this.profilePhoto = profilePhoto;
     }
 
     public BigDecimal getSalary() {

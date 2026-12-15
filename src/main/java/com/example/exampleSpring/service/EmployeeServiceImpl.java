@@ -1,8 +1,8 @@
+
 package com.example.exampleSpring.service;
 
 import com.example.exampleSpring.entity.Employee;
 import com.example.exampleSpring.repository.EmployeeRepository;
-import com.example.exampleSpring.service.EmployeeService;
 
 import org.springframework.stereotype.Service;
 
@@ -19,7 +19,18 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Employee saveEmployee(Employee employee) {
-        return employeeRepository.save(employee);
+
+        System.out.println("Database Save Started");
+
+        System.out.println("Employee Name: " + employee.getName());
+
+        Employee savedEmployee = employeeRepository.save(employee);
+
+        System.out.println("Saved Employee ID: " + savedEmployee.getId());
+
+        System.out.println("Database Save Completed");
+
+        return savedEmployee;
     }
 
     @Override
@@ -40,14 +51,28 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         Employee existingEmployee = employeeRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Employee not found with id: " + id));
+                        new RuntimeException(
+                                "Employee not found with id: " + id));
 
         existingEmployee.setName(employee.getName());
         existingEmployee.setEmail(employee.getEmail());
         existingEmployee.setPhone(employee.getPhone());
         existingEmployee.setDepartment(employee.getDepartment());
+
+        // New Field
+        existingEmployee.setDesignation(employee.getDesignation());
+
         existingEmployee.setSalary(employee.getSalary());
         existingEmployee.setJoiningDate(employee.getJoiningDate());
+
+        // Preserve Existing Photo if no new path is provided
+        if (employee.getProfilePhoto() != null &&
+                !employee.getProfilePhoto().isBlank()) {
+
+            existingEmployee.setProfilePhoto(
+                    employee.getProfilePhoto()
+            );
+        }
 
         return employeeRepository.save(existingEmployee);
     }
