@@ -1,4 +1,3 @@
-
 package com.example.exampleSpring.controller;
 
 import com.example.exampleSpring.entity.Employee;
@@ -43,6 +42,17 @@ public class EmployeeController {
     @GetMapping
     public List<Employee> getAllEmployees() {
         return employeeService.getAllEmployees();
+    }
+
+    // Search Employees by Name, Email or ID
+    @GetMapping("/search")
+    public List<Employee> searchEmployees(
+            @RequestParam(value = "keyword", required = false)
+            String keyword) {
+
+        System.out.println("Received Keyword: " + keyword);
+
+        return employeeService.searchEmployees(keyword);
     }
 
     // Get Employee By ID

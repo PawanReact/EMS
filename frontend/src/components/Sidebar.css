@@ -1,0 +1,244 @@
+
+/* SIDEBAR MAIN */
+
+.ems-sidebar {
+    width: 256px !important;
+    height: 100vh;
+    background: #1e293b !important;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.04);
+    z-index: 1030;
+}
+
+
+/* BRAND */
+
+.ems-brand {
+    min-height: 85px;
+    padding: 18px 22px !important;
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf0f5;
+    color: #202b46 !important;
+    text-decoration: none;
+}
+
+.ems-brand h5 {
+    font-size: 21px;
+    letter-spacing: 1px;
+    color: #cfcfcf;
+}
+
+.ems-brand small {
+    font-size: 10px;
+    color: #cfcfcf;
+}
+
+.ems-logo {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+
+/* NAVIGATION */
+
+.ems-nav {
+    padding: 15px 12px;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.ems-section-title {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.3px;
+    color: #a0a9b8 !important;
+    padding: 15px 12px 8px !important;
+}
+
+
+/* MAIN NAV LINKS */
+
+.ems-nav-link {
+    display: flex !important;
+    align-items: center;
+    gap: 13px;
+    padding: 12px 14px !important;
+    margin: 4px 0;
+    border-radius: 9px;
+    color: #cfcfcf !important;
+    text-decoration: none !important;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.ems-nav-link:hover {
+    background: #f0f3ff;
+    color: #536dfe !important;
+    transform: translateX(3px);
+}
+
+
+/* ICONS */
+
+.ems-icon {
+    font-size: 18px;
+    min-width: 20px;
+}
+
+
+/* ACTIVE MENU */
+
+.ems-nav-link.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #ffffff !important;
+    font-weight: 600;
+    box-shadow: 0 5px 12px rgba(102, 126, 234, 0.25);
+}
+
+.ems-nav-link.active .ems-icon {
+    color: white;
+}
+
+
+/* EMPLOYEE PARENT */
+
+.employee-parent {
+    user-select: none;
+}
+
+.employee-parent .arrow-icon {
+    font-size: 12px;
+}
+
+
+/* SUBMENU */
+
+.employee-submenu {
+    margin: 3px 0 8px 22px;
+    padding-left: 13px;
+    border-left: 2px solid #e7eaff;
+    animation: submenuOpen 0.2s ease;
+}
+
+.ems-sub-link {
+    display: flex !important;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px !important;
+    margin: 3px 0;
+    border-radius: 7px;
+    font-size: 12px;
+    color: #7d8798 !important;
+    text-decoration: none !important;
+    transition: all 0.2s ease;
+}
+
+.ems-sub-link svg {
+    font-size: 15px;
+}
+
+.ems-sub-link:hover {
+    color: #536dfe !important;
+    background: #f5f6ff;
+}
+
+.ems-sub-link.active {
+    color: #536dfe !important;
+    background: #eef0ff;
+    font-weight: 600;
+}
+
+
+/* FOOTER */
+
+.ems-sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid #edf0f5;
+    margin-top: auto;
+}
+
+.ems-admin-profile {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px;
+    border-radius: 10px;
+    background: #f7f8fc;
+}
+
+.admin-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.ems-admin-profile h6 {
+    font-size: 12px;
+    color: #303b50;
+}
+
+.ems-admin-profile small {
+    font-size: 10px;
+    color: #8b95a7;
+}
+
+.online-dot {
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+
+/* ANIMATION */
+
+@keyframes submenuOpen {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* SCROLLBAR */
+
+.ems-nav::-webkit-scrollbar {
+    width: 4px;
+}
+
+.ems-nav::-webkit-scrollbar-thumb {
+    background: #dce1ee;
+    border-radius: 10px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .ems-sidebar {
+        width: 230px !important;
+    }
+
+}

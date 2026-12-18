@@ -7,6 +7,7 @@ import com.example.exampleSpring.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.ArrayList;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
@@ -21,13 +22,11 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee saveEmployee(Employee employee) {
 
         System.out.println("Database Save Started");
-
         System.out.println("Employee Name: " + employee.getName());
 
         Employee savedEmployee = employeeRepository.save(employee);
 
         System.out.println("Saved Employee ID: " + savedEmployee.getId());
-
         System.out.println("Database Save Completed");
 
         return savedEmployee;
@@ -40,6 +39,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Employee getEmployeeById(Integer id) {
+
         return employeeRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
@@ -58,14 +58,10 @@ public class EmployeeServiceImpl implements EmployeeService {
         existingEmployee.setEmail(employee.getEmail());
         existingEmployee.setPhone(employee.getPhone());
         existingEmployee.setDepartment(employee.getDepartment());
-
-        // New Field
         existingEmployee.setDesignation(employee.getDesignation());
-
         existingEmployee.setSalary(employee.getSalary());
         existingEmployee.setJoiningDate(employee.getJoiningDate());
 
-        // Preserve Existing Photo if no new path is provided
         if (employee.getProfilePhoto() != null &&
                 !employee.getProfilePhoto().isBlank()) {
 
@@ -80,5 +76,25 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public void deleteEmployee(Integer id) {
         employeeRepository.deleteById(id);
+    }
+
+    // =================================
+    // SEARCH EMPLOYEES
+    // =================================
+
+    @Override
+    public List<Employee> searchEmployees(String keyword) {
+
+        if (keyword == null || keyword.isBlank()) {
+            return employeeRepository.findAll();
+        }
+
+        keyword = keyword.trim();
+
+        return employeeRepository
+                .findByNameContainingIgnoreCaseOrEmailContainingIgnoreCase(
+                        keyword,
+                        keyword
+                );
     }
 }

@@ -14,6 +14,7 @@ import Payroll from './pages/Payroll';
 import AddEmployee from './pages/AddEmployee';
 import EditEmployee from "./pages/EditEmployee";
 import EmployeeDetail from "./pages/EmployeeDetail.jsx";
+import Header from "./components/Header";
 
 function AdminLayout() {
     return (
@@ -25,6 +26,7 @@ function AdminLayout() {
                 className="flex-grow-1 p-4"
                 style={{ marginLeft: '256px', minWidth: 0 }}
             >
+                <Header />
                 <Routes>
                     <Route path="/dashboard" element={<Dashboard />} />
                     <Route path="/employee-list" element={<EmployeeList />} />

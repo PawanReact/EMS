@@ -1,8 +1,9 @@
 import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {useNavigate, useSearchParams} from "react-router-dom";
 import {
     getAllEmployees,
-    deleteEmployee
+    deleteEmployee,
+    searchEmployees
 } from "../services/employeeService";
 
 function EmployeeList() {
@@ -10,6 +11,9 @@ function EmployeeList() {
     const [employees, setEmployees] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const keyword = searchParams.get("search") || "";
 
     const fetchEmployees = async () => {
 
@@ -18,18 +22,19 @@ function EmployeeList() {
             setLoading(true);
             setError("");
 
-            const response = await getAllEmployees();
+            const response = keyword
+                ? await searchEmployees(keyword)
+                : await getAllEmployees();
 
-            console.log("API DATA:", response.data);
-            console.log("IS ARRAY:", Array.isArray(response.data));
-
-            // Backend returns List<Employee>
             if (Array.isArray(response.data)) {
+
                 setEmployees(response.data);
+
             } else {
-                console.error("Unexpected response:", response.data);
+
                 setEmployees([]);
-                setError("Invalid employee data received from server.");
+                setError("Invalid employee data received.");
+
             }
 
         } catch (err) {
@@ -50,7 +55,7 @@ function EmployeeList() {
 
     useEffect(() => {
         fetchEmployees();
-    }, []);
+    }, [keyword]);
 
     const navigate = useNavigate();
 
@@ -90,16 +95,37 @@ function EmployeeList() {
 
                 <div className="card-body">
 
-                    <div className="d-flex justify-content-between mb-3">
+                    <div className="d-flex justify-content-between align-items-center mb-3">
 
-                        <h5>All Employees</h5>
+                        <div>
+                            <h5>All Employees</h5>
 
-                        <button
-                            className="btn btn-primary"
-                            onClick={fetchEmployees}
-                        >
-                            Refresh
-                        </button>
+                            {keyword && (
+                                <p className="text-muted mb-0">
+                                    Search results for: <strong>{keyword}</strong>
+                                </p>
+                            )}
+                        </div>
+
+                        <div className="d-flex gap-2">
+
+                            {keyword && (
+                                <button
+                                    className="btn btn-outline-secondary"
+                                    onClick={() => setSearchParams({})}
+                                >
+                                    Clear Search
+                                </button>
+                            )}
+
+                            <button
+                                className="btn btn-primary"
+                                onClick={fetchEmployees}
+                            >
+                                Refresh
+                            </button>
+
+                        </div>
 
                     </div>
 

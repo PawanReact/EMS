@@ -1,3 +1,4 @@
+// services/employeeService.js
 
 import api from "../api/axiosConfig.js";
 
@@ -7,24 +8,29 @@ export const createEmployee = (employee) => {
 };
 
 // Upload Employee Profile Photo
-
 export const uploadEmployeePhoto = (id, photo) => {
 
     const formData = new FormData();
-
     formData.append("photo", photo);
 
     return api.post(
         `/employees/${id}/photo`,
         formData
     );
-
 };
-
 
 // Get All Employees
 export const getAllEmployees = () => {
     return api.get("/employees");
+};
+
+// Search Employees
+export const searchEmployees = (keyword) => {
+    return api.get("/employees/search", {
+        params: {
+            keyword: keyword
+        }
+    });
 };
 
 // Get Employee By ID

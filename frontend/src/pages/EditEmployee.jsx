@@ -174,7 +174,7 @@ function EditEmployee() {
             // Redirect after success
             setTimeout(() => {
 
-                navigate(`/employee/${id}`);
+                navigate(`/employee-list`);
 
             }, 1000);
 
