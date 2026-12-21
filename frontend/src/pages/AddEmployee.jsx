@@ -1,10 +1,26 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import {
+    CAlert,
+    CButton,
+    CCard,
+    CCardBody,
+    CCardHeader,
+    CCol,
+    CForm,
+    CFormInput,
+    CFormLabel,
+    CRow,
+    CSpinner
+} from "@coreui/react";
 
 import {
     createEmployee,
     uploadEmployeePhoto
 } from "../services/employeeService";
+
+import "./AddEmployee.css";
 
 function AddEmployee() {
 
@@ -28,7 +44,18 @@ function AddEmployee() {
     const [profilePhoto, setProfilePhoto] = useState(null);
     const [photoPreview, setPhotoPreview] = useState("");
 
-    // Handle Input Change
+    const fileInputRef = useRef(null);
+
+    // Cleanup Photo Preview URL
+    useEffect(() => {
+        if (!photoPreview) return;
+
+        return () => {
+            URL.revokeObjectURL(photoPreview);
+        };
+    }, [photoPreview]);
+
+    // Input Change
     const handleChange = (e) => {
 
         const { name, value } = e.target;
@@ -39,7 +66,7 @@ function AddEmployee() {
         }));
     };
 
-    // Handle Photo Change
+    // Photo Change
     const handlePhotoChange = (e) => {
 
         const file = e.target.files[0];
@@ -53,7 +80,7 @@ function AddEmployee() {
 
         if (!allowedTypes.includes(file.type)) {
 
-            setMessage("Only JPG and PNG images allowed!");
+            setMessage("Only JPG and PNG images are allowed!");
             setMessageType("danger");
 
             e.target.value = "";
@@ -70,13 +97,26 @@ function AddEmployee() {
         }
 
         setMessage("");
-
         setProfilePhoto(file);
-
         setPhotoPreview(URL.createObjectURL(file));
     };
 
-    // Handle Form Submit
+    // Reset Form
+    const handleReset = () => {
+
+        setEmployee({ ...initialState });
+
+        setProfilePhoto(null);
+        setPhotoPreview("");
+
+        setMessage("");
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
+        }
+    };
+
+    // Submit Form
     const handleSubmit = async (e) => {
 
         e.preventDefault();
@@ -86,7 +126,6 @@ function AddEmployee() {
 
         try {
 
-            // Prepare Employee Data
             const employeeData = {
                 ...employee,
 
@@ -97,20 +136,22 @@ function AddEmployee() {
                 joiningDate: employee.joiningDate || null
             };
 
-            // Step 1: Create Employee
+            // Create Employee
             const response = await createEmployee(employeeData);
 
             const employeeId = response.data.id;
 
-            // Step 2: Upload Profile Photo
+            // Upload Profile Photo
             if (profilePhoto) {
 
                 await uploadEmployeePhoto(
                     employeeId,
                     profilePhoto
                 );
-
             }
+
+            // Reset Form
+            handleReset();
 
             // Success Message
             setMessage(
@@ -119,22 +160,9 @@ function AddEmployee() {
 
             setMessageType("success");
 
-            // Reset Form
-            setEmployee({ ...initialState });
-
-            setProfilePhoto(null);
-
-            setPhotoPreview("");
-
-            e.target.reset();
-
         } catch (error) {
 
             console.error("Employee Error:", error);
-
-            console.error("Status:", error.response?.status);
-
-            console.error("Response:", error.response?.data);
 
             setMessage(
                 error.response?.data?.message ||
@@ -148,238 +176,526 @@ function AddEmployee() {
         } finally {
 
             setLoading(false);
-
         }
     };
 
     return (
 
-        <div className="container-fluid py-3">
+        <div className="add-employee-page container-fluid px-0">
 
-            <h2 className="fw-bold">
-                Add New Employee
-            </h2>
+            {/* Page Header */}
 
-            <div className="card mt-4 shadow-sm border-0">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                <div className="card-body p-4">
+                <div>
+                    <div className="d-flex align-items-center gap-2 mb-2">
+                        <span className="text-primary">
+                            <i className="bi bi-house-door"></i>
+                        </span>
 
-                    <h5 className="mb-4">
-                        Employee Details
-                    </h5>
+                        <span className="text-body-secondary small">
+                            Dashboard / Employees / Add Employee
+                        </span>
+                    </div>
 
-                    <form onSubmit={handleSubmit}>
+                    <h3 className="fw-bold mb-1">
+                        Add New Employee
+                    </h3>
 
-                        {/* Profile Photo */}
+                    <p className="text-body-secondary mb-0">
+                        Create a new employee profile and manage employee information.
+                    </p>
+                </div>
 
-                        <div className="mb-4">
+                <div className="employee-header-icon">
+                    <i className="bi bi-person-plus"></i>
+                </div>
 
-                            <label className="form-label fw-semibold">
-                                Profile Photo
-                            </label>
+            </div>
 
-                            <input
-                                type="file"
-                                className="form-control"
-                                accept="image/jpeg,image/png"
-                                onChange={handlePhotoChange}
-                            />
 
-                            <small className="text-muted">
-                                JPG or PNG. Maximum size 5 MB.
+            {/* Employee Form Card */}
+
+            <CCard className="border-0 shadow-sm employee-form-card">
+
+                {/* Card Header */}
+
+                <CCardHeader className="bg-body border-bottom p-3 p-md-4">
+
+                    <div className="d-flex align-items-center gap-3">
+
+                        <div className="employee-section-icon">
+                            <i className="bi bi-person-vcard"></i>
+                        </div>
+
+                        <div>
+                            <h5 className="fw-bold mb-1">
+                                Employee Information
+                            </h5>
+
+                            <small className="text-body-secondary">
+                                Fill in the employee details below
                             </small>
+                        </div>
 
-                            {photoPreview && (
+                    </div>
 
-                                <div className="mt-3">
+                </CCardHeader>
+
+
+                <CCardBody className="p-3 p-md-4">
+
+                    <CForm onSubmit={handleSubmit}>
+
+                        {/* Profile Photo Section */}
+
+                        <div className="photo-upload-section mb-4">
+
+                            <div className="employee-photo-preview">
+
+                                {photoPreview ? (
 
                                     <img
                                         src={photoPreview}
-                                        alt="Profile Preview"
-                                        className="rounded-circle border"
-                                        style={{
-                                            width: "110px",
-                                            height: "110px",
-                                            objectFit: "cover"
-                                        }}
+                                        alt="Employee Profile"
                                     />
+
+                                ) : (
+
+                                    <i className="bi bi-person"></i>
+
+                                )}
+
+                            </div>
+
+                            <div className="photo-upload-content">
+
+                                <h6 className="fw-bold mb-1">
+                                    Profile Photo
+                                </h6>
+
+                                <p className="text-body-secondary small mb-2">
+                                    Upload employee profile picture.
+                                    JPG or PNG, maximum 5 MB.
+                                </p>
+
+                                <div className="d-flex flex-wrap gap-2">
+
+                                    <CButton
+                                        color="primary"
+                                        variant="outline"
+                                        size="sm"
+                                        type="button"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        disabled={loading}
+                                    >
+                                        <i className="bi bi-upload me-2"></i>
+                                        Choose Photo
+                                    </CButton>
+
+                                    {photoPreview && (
+
+                                        <CButton
+                                            color="danger"
+                                            variant="ghost"
+                                            size="sm"
+                                            type="button"
+                                            onClick={() => {
+                                                setProfilePhoto(null);
+                                                setPhotoPreview("");
+
+                                                if (fileInputRef.current) {
+                                                    fileInputRef.current.value = "";
+                                                }
+                                            }}
+                                            disabled={loading}
+                                        >
+                                            <i className="bi bi-trash me-1"></i>
+                                            Remove
+                                        </CButton>
+
+                                    )}
 
                                 </div>
 
-                            )}
+                                <CFormInput
+                                    ref={fileInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png"
+                                    className="d-none"
+                                    onChange={handlePhotoChange}
+                                    disabled={loading}
+                                />
+
+                            </div>
 
                         </div>
 
-                        {/* Employee Name */}
 
-                        <div className="mb-3">
+                        <hr className="my-4" />
 
-                            <label className="form-label">
-                                Employee Name
-                            </label>
 
-                            <input
-                                type="text"
-                                name="name"
-                                className="form-control"
-                                placeholder="Enter name"
-                                value={employee.name}
-                                onChange={handleChange}
-                                required
-                            />
+                        {/* Personal Information */}
 
-                        </div>
+                        <div className="form-section mb-4">
 
-                        {/* Email */}
+                            <div className="form-section-heading mb-3">
 
-                        <div className="mb-3">
+                                <div className="form-section-icon">
+                                    <i className="bi bi-person-lines-fill"></i>
+                                </div>
 
-                            <label className="form-label">
-                                Email
-                            </label>
+                                <div>
+                                    <h6 className="fw-bold mb-0">
+                                        Personal Information
+                                    </h6>
 
-                            <input
-                                type="email"
-                                name="email"
-                                className="form-control"
-                                placeholder="Enter email"
-                                value={employee.email}
-                                onChange={handleChange}
-                                required
-                            />
+                                    <small className="text-body-secondary">
+                                        Basic employee details
+                                    </small>
+                                </div>
 
-                        </div>
+                            </div>
 
-                        {/* Phone */}
 
-                        <div className="mb-3">
+                            <CRow className="g-3">
 
-                            <label className="form-label">
-                                Phone
-                            </label>
+                                {/* Employee Name */}
 
-                            <input
-                                type="text"
-                                name="phone"
-                                className="form-control"
-                                placeholder="Enter phone"
-                                value={employee.phone}
-                                onChange={handleChange}
-                            />
+                                <CCol md={6}>
 
-                        </div>
+                                    <CFormLabel>
+                                        Employee Name
+                                        <span className="text-danger ms-1">*</span>
+                                    </CFormLabel>
 
-                        {/* Department */}
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-person"></i>
 
-                        <div className="mb-3">
+                                        <CFormInput
+                                            type="text"
+                                            name="name"
+                                            placeholder="Enter employee name"
+                                            value={employee.name}
+                                            onChange={handleChange}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </div>
 
-                            <label className="form-label">
-                                Department
-                            </label>
+                                </CCol>
 
-                            <input
-                                type="text"
-                                name="department"
-                                className="form-control"
-                                placeholder="Enter department"
-                                value={employee.department}
-                                onChange={handleChange}
-                            />
 
-                        </div>
+                                {/* Designation */}
 
-                        {/* Designation */}
+                                <CCol md={6}>
 
-                        <div className="mb-3">
+                                    <CFormLabel>
+                                        Designation
+                                        <span className="text-danger ms-1">*</span>
+                                    </CFormLabel>
 
-                            <label className="form-label">
-                                Designation
-                            </label>
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-briefcase"></i>
 
-                            <input
-                                type="text"
-                                name="designation"
-                                className="form-control"
-                                placeholder="Enter designation"
-                                value={employee.designation}
-                                onChange={handleChange}
-                                required
-                            />
+                                        <CFormInput
+                                            type="text"
+                                            name="designation"
+                                            placeholder="Enter designation"
+                                            value={employee.designation}
+                                            onChange={handleChange}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+                            </CRow>
 
                         </div>
 
-                        {/* Salary */}
 
-                        <div className="mb-3">
+                        <hr className="my-4" />
 
-                            <label className="form-label">
-                                Salary
-                            </label>
 
-                            <input
-                                type="number"
-                                name="salary"
-                                className="form-control"
-                                placeholder="Enter salary"
-                                step="0.01"
-                                min="0"
-                                value={employee.salary}
-                                onChange={handleChange}
-                            />
+                        {/* Contact Information */}
+
+                        <div className="form-section mb-4">
+
+                            <div className="form-section-heading mb-3">
+
+                                <div className="form-section-icon">
+                                    <i className="bi bi-envelope-paper"></i>
+                                </div>
+
+                                <div>
+                                    <h6 className="fw-bold mb-0">
+                                        Contact Information
+                                    </h6>
+
+                                    <small className="text-body-secondary">
+                                        Employee contact details
+                                    </small>
+                                </div>
+
+                            </div>
+
+
+                            <CRow className="g-3">
+
+                                {/* Email */}
+
+                                <CCol md={6}>
+
+                                    <CFormLabel>
+                                        Email Address
+                                        <span className="text-danger ms-1">*</span>
+                                    </CFormLabel>
+
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-envelope"></i>
+
+                                        <CFormInput
+                                            type="email"
+                                            name="email"
+                                            placeholder="Enter email address"
+                                            value={employee.email}
+                                            onChange={handleChange}
+                                            required
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+
+                                {/* Phone */}
+
+                                <CCol md={6}>
+
+                                    <CFormLabel>
+                                        Phone Number
+                                    </CFormLabel>
+
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-telephone"></i>
+
+                                        <CFormInput
+                                            type="tel"
+                                            name="phone"
+                                            placeholder="Enter phone number"
+                                            value={employee.phone}
+                                            onChange={handleChange}
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+
+                                {/* Department */}
+
+                                <CCol md={6}>
+
+                                    <CFormLabel>
+                                        Department
+                                    </CFormLabel>
+
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-diagram-3"></i>
+
+                                        <CFormInput
+                                            type="text"
+                                            name="department"
+                                            placeholder="Enter department"
+                                            value={employee.department}
+                                            onChange={handleChange}
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+                            </CRow>
 
                         </div>
 
-                        {/* Joining Date */}
 
-                        <div className="mb-3">
+                        <hr className="my-4" />
 
-                            <label className="form-label">
-                                Joining Date
-                            </label>
 
-                            <input
-                                type="date"
-                                name="joiningDate"
-                                className="form-control"
-                                value={employee.joiningDate}
-                                onChange={handleChange}
-                            />
+                        {/* Employment Information */}
+
+                        <div className="form-section mb-4">
+
+                            <div className="form-section-heading mb-3">
+
+                                <div className="form-section-icon">
+                                    <i className="bi bi-building-check"></i>
+                                </div>
+
+                                <div>
+                                    <h6 className="fw-bold mb-0">
+                                        Employment Information
+                                    </h6>
+
+                                    <small className="text-body-secondary">
+                                        Salary and joining details
+                                    </small>
+                                </div>
+
+                            </div>
+
+
+                            <CRow className="g-3">
+
+                                {/* Salary */}
+
+                                <CCol md={6}>
+
+                                    <CFormLabel>
+                                        Salary
+                                    </CFormLabel>
+
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-currency-rupee"></i>
+
+                                        <CFormInput
+                                            type="number"
+                                            name="salary"
+                                            placeholder="Enter salary"
+                                            min="0"
+                                            step="0.01"
+                                            value={employee.salary}
+                                            onChange={handleChange}
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+
+                                {/* Joining Date */}
+
+                                <CCol md={6}>
+
+                                    <CFormLabel>
+                                        Joining Date
+                                    </CFormLabel>
+
+                                    <div className="input-icon-wrapper">
+                                        <i className="bi bi-calendar-event"></i>
+
+                                        <CFormInput
+                                            type="date"
+                                            name="joiningDate"
+                                            value={employee.joiningDate}
+                                            onChange={handleChange}
+                                            disabled={loading}
+                                        />
+                                    </div>
+
+                                </CCol>
+
+                            </CRow>
 
                         </div>
 
-                        {/* Submit Button */}
+                        {/* Form Actions */}
 
-                        <button
-                            type="submit"
-                            className="btn btn-primary"
-                            disabled={loading}
-                        >
+                        <hr className="my-4" />
 
-                            {loading
-                                ? "Saving..."
-                                : "Add Employee"
-                            }
+                        <div className="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-                        </button>
+                            <div className="text-body-secondary small">
+                                <i className="bi bi-info-circle me-1"></i>
+                                Fields marked with * are required.
+                            </div>
 
-                    </form>
+                            <div className="d-flex gap-2">
+
+                                {/* Reset Button */}
+
+                                <CButton
+                                    color="secondary"
+                                    variant="outline"
+                                    type="button"
+                                    onClick={handleReset}
+                                    disabled={loading}
+                                >
+                                    <i className="bi bi-arrow-counterclockwise me-2"></i>
+                                    Reset
+                                </CButton>
+
+
+                                {/* Submit Button */}
+
+                                <CButton
+                                    color="primary"
+                                    type="submit"
+                                    disabled={loading}
+                                >
+
+                                    {loading ? (
+                                        <>
+                                            <CSpinner
+                                                size="sm"
+                                                className="me-2"
+                                            />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="bi bi-person-plus me-2"></i>
+                                            Add Employee
+                                        </>
+                                    )}
+
+                                </CButton>
+
+                            </div>
+
+                        </div>
+
+                    </CForm>
+
 
                     {/* Success / Error Message */}
 
                     {message && (
 
-                        <div className={`alert alert-${messageType} mt-3`}>
-                            {message}
-                        </div>
+                        <CAlert
+                            color={messageType}
+                            dismissible
+                            className="mt-4 mb-0"
+                            onClose={() => setMessage("")}
+                        >
+
+                            <div className="d-flex align-items-center gap-2">
+
+                                <i className={`bi ${
+                                    messageType === "success"
+                                        ? "bi-check-circle-fill"
+                                        : "bi-exclamation-triangle-fill"
+                                }`}></i>
+
+                                <span>{message}</span>
+
+                            </div>
+
+                        </CAlert>
 
                     )}
 
-                </div>
+                </CCardBody>
 
-            </div>
+            </CCard>
 
         </div>
+
     );
+
 }
 
 export default AddEmployee;

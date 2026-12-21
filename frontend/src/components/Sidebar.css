@@ -14,37 +14,63 @@
 
 /* BRAND */
 
+/* BRAND */
+
 .ems-brand {
     min-height: 85px;
-    padding: 18px 22px !important;
+    padding: 0 22px !important;
     display: flex !important;
     align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Logo and Brand Inline */
+
+.ems-brand-link {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start;
     gap: 12px;
-    border-bottom: 1px solid #edf0f5;
-    color: #202b46 !important;
-    text-decoration: none;
+    width: 100%;
+    text-decoration: none !important;
+    color: inherit !important;
 }
 
-.ems-brand h5 {
-    font-size: 21px;
-    letter-spacing: 1px;
-    color: #cfcfcf;
-}
-
-.ems-brand small {
-    font-size: 10px;
-    color: #cfcfcf;
-}
+/* Logo */
 
 .ems-logo {
     width: 43px;
     height: 43px;
+    min-width: 43px;
     border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, #667eea, #764ba2);
     color: white;
+    flex-shrink: 0;
+}
+
+/* Brand Text */
+
+.ems-brand-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-decoration: none !important;
+    line-height: 1.3;
+}
+
+.ems-brand-text h5 {
+    font-size: 21px;
+    letter-spacing: 1px;
+    color: #ffffff;
+}
+
+.ems-brand-text small {
+    font-size: 10px;
+    color: #cfcfcf;
 }
 
 

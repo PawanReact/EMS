@@ -28,7 +28,7 @@ function AdminLayout() {
             >
                 <Header />
                 <Routes>
-                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/" element={<Dashboard />} />
                     <Route path="/employee-list" element={<EmployeeList />} />
                     <Route path="/department" element={<Department />} />
                     <Route path="/attendance" element={<Attendance />} />
@@ -37,6 +37,8 @@ function AdminLayout() {
                     <Route path="/employee/add-employee" element={<AddEmployee />} />
                     <Route path="/employee/edit-employee/:id" element={<EditEmployee />} />
                     <Route path="/employee/employee-detail/:id" element={<EmployeeDetail />} />
+                    <Route path="/attendance" element={<Attendance />}
+                    />
                 </Routes>
             </main>
 

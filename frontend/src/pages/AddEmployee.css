@@ -1,0 +1,150 @@
+
+/* Page */
+
+.add-employee-page {
+    padding-bottom: 30px;
+}
+
+/* Page Header */
+
+.employee-header-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #e8f0ff, #dbeafe);
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+}
+
+/* Main Card */
+
+.employee-form-card {
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+/* Section Icon */
+
+.employee-section-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eaf1ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+/* Photo Upload */
+
+.photo-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+.employee-photo-preview {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: 3px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 48px;
+    flex-shrink: 0;
+}
+
+.employee-photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.photo-upload-content {
+    flex: 1;
+    min-width: 220px;
+}
+
+/* Form Sections */
+
+.form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.form-section-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+/* Input Icons */
+
+.input-icon-wrapper {
+    position: relative;
+}
+
+.input-icon-wrapper > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.input-icon-wrapper .form-control {
+    padding-left: 38px;
+    min-height: 42px;
+    border-radius: 8px;
+}
+
+.input-icon-wrapper .form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.12);
+}
+
+/* Buttons */
+
+.add-employee-page .btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Responsive */
+
+@media (max-width: 576px) {
+
+    .employee-header-icon {
+        display: none;
+    }
+
+    .employee-photo-preview {
+        width: 90px;
+        height: 90px;
+        font-size: 38px;
+    }
+
+    .photo-upload-section {
+        gap: 15px;
+    }
+
+}

@@ -1,0 +1,36 @@
+package com.example.exampleSpring.controller;
+
+import com.example.exampleSpring.service.AttendanceService;
+import com.example.exampleSpring.dto.AttendanceSummaryDTO;
+import com.example.exampleSpring.dto.AttendanceRequestDTO;
+import com.example.exampleSpring.entity.Attendance;
+
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/attendance")
+public class AttendanceController {
+
+    private final AttendanceService attendanceService;
+
+    public AttendanceController(
+            AttendanceService attendanceService) {
+
+        this.attendanceService = attendanceService;
+    }
+
+    // Get Today's Attendance Summary
+    @GetMapping("/today")
+    public AttendanceSummaryDTO getTodayAttendance() {
+
+        return attendanceService.getTodayAttendance();
+    }
+
+    // Mark Employee Attendance
+    @PostMapping("/mark")
+    public Attendance markAttendance(
+            @RequestBody AttendanceRequestDTO request) {
+
+        return attendanceService.markAttendance(request);
+    }
+}

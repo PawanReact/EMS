@@ -29,53 +29,61 @@ import {
     cilUser,
     cilHome,
 } from "@coreui/icons";
+
 import "./Sidebar.css";
+
 function Sidebar() {
 
     const location = useLocation();
 
+    // Employee Submenu State
     const [employeeOpen, setEmployeeOpen] = useState(
         location.pathname.startsWith("/employee")
     );
 
-    // Automatically open employee menu on employee routes
+    // Automatically open employee submenu
+    // when employee route is active
     useEffect(() => {
+
         if (location.pathname.startsWith("/employee")) {
             setEmployeeOpen(true);
         }
+
     }, [location.pathname]);
 
+    // Sidebar Menu Items
     const menuItems = [
-        {
-            title: "Dashboard",
-            path: "/dashboard",
-            icon: cilSpeedometer,
-        },
+
         {
             title: "Department",
             path: "/department",
             icon: cilBuilding,
         },
+
         {
             title: "Attendance",
             path: "/attendance",
             icon: cilCalendar,
         },
+
         {
             title: "Leave Management",
             path: "/leave",
             icon: cilTask,
         },
+
         {
             title: "Payroll",
             path: "/payroll",
             icon: cilMoney,
         },
+
         {
             title: "Reports",
             path: "/reports",
             icon: cilChart,
         },
+
     ];
 
     return (
@@ -91,19 +99,33 @@ function Sidebar() {
 
             <CSidebarBrand className="ems-brand">
 
-                <div className="ems-logo">
-                    <CIcon icon={cilHome} size="xl" />
-                </div>
+                <NavLink
+                    to="/"
+                    className="ems-brand-link"
+                >
 
-                <div>
-                    <h5 className="mb-0 fw-bold">
-                        EMS
-                    </h5>
+                    <div className="ems-logo">
 
-                    <small>
-                        Management System
-                    </small>
-                </div>
+                        <CIcon
+                            icon={cilHome}
+                            size="xl"
+                        />
+
+                    </div>
+
+                    <div className="ems-brand-text">
+
+                        <h5 className="mb-0 fw-bold">
+                            EMS
+                        </h5>
+
+                        <small>
+                            Management System
+                        </small>
+
+                    </div>
+
+                </NavLink>
 
             </CSidebarBrand>
 
@@ -120,16 +142,26 @@ function Sidebar() {
                 {/* DASHBOARD */}
 
                 <CNavItem>
+
                     <NavLink
-                        to="/dashboard"
+                        to="/"
                         end
                         className={({ isActive }) =>
                             `ems-nav-link ${isActive ? "active" : ""}`
                         }
                     >
-                        <CIcon icon={cilSpeedometer} className="ems-icon" />
-                        <span>Dashboard</span>
+
+                        <CIcon
+                            icon={cilSpeedometer}
+                            className="ems-icon"
+                        />
+
+                        <span>
+                            Dashboard
+                        </span>
+
                     </NavLink>
+
                 </CNavItem>
 
 
@@ -138,15 +170,28 @@ function Sidebar() {
                 <CNavItem>
 
                     <div
+                        role="button"
+                        tabIndex={0}
                         className={`ems-nav-link employee-parent ${
                             location.pathname.startsWith("/employee")
                                 ? "active"
                                 : ""
                         }`}
                         onClick={() => setEmployeeOpen(!employeeOpen)}
+                        onKeyDown={(e) => {
+
+                            if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setEmployeeOpen(!employeeOpen);
+                            }
+
+                        }}
                     >
 
-                        <CIcon icon={cilPeople} className="ems-icon" />
+                        <CIcon
+                            icon={cilPeople}
+                            className="ems-icon"
+                        />
 
                         <span className="flex-grow-1">
                             Employee Management
@@ -172,6 +217,8 @@ function Sidebar() {
 
                     <div className="employee-submenu">
 
+                        {/* EMPLOYEE LIST */}
+
                         <CNavItem>
 
                             <NavLink
@@ -183,24 +230,33 @@ function Sidebar() {
                             >
 
                                 <CIcon icon={cilList} />
-                                <span>Employee List</span>
+
+                                <span>
+                                    Employee List
+                                </span>
 
                             </NavLink>
 
                         </CNavItem>
 
 
+                        {/* ADD EMPLOYEE */}
+
                         <CNavItem>
 
                             <NavLink
                                 to="/employee/add-employee"
+                                end
                                 className={({ isActive }) =>
                                     `ems-sub-link ${isActive ? "active" : ""}`
                                 }
                             >
 
                                 <CIcon icon={cilUserPlus} />
-                                <span>Add Employee</span>
+
+                                <span>
+                                    Add Employee
+                                </span>
 
                             </NavLink>
 
@@ -211,19 +267,20 @@ function Sidebar() {
                 )}
 
 
-                {/* OTHER MENU ITEMS */}
+                {/* ORGANIZATION MENU */}
 
                 <CNavTitle className="ems-section-title mt-3">
                     ORGANIZATION
                 </CNavTitle>
 
 
-                {menuItems.slice(1).map((item) => (
+                {menuItems.map((item) => (
 
                     <CNavItem key={item.path}>
 
                         <NavLink
                             to={item.path}
+                            end
                             className={({ isActive }) =>
                                 `ems-nav-link ${
                                     isActive ? "active" : ""
@@ -236,7 +293,9 @@ function Sidebar() {
                                 className="ems-icon"
                             />
 
-                            <span>{item.title}</span>
+                            <span>
+                                {item.title}
+                            </span>
 
                         </NavLink>
 
@@ -245,16 +304,20 @@ function Sidebar() {
                 ))}
 
 
-                {/* SETTINGS */}
+                {/* PREFERENCES */}
 
                 <CNavTitle className="ems-section-title mt-3">
                     PREFERENCES
                 </CNavTitle>
 
+
+                {/* SETTINGS */}
+
                 <CNavItem>
 
                     <NavLink
                         to="/settings"
+                        end
                         className={({ isActive }) =>
                             `ems-nav-link ${
                                 isActive ? "active" : ""
@@ -262,9 +325,14 @@ function Sidebar() {
                         }
                     >
 
-                        <CIcon icon={cilSettings} className="ems-icon" />
+                        <CIcon
+                            icon={cilSettings}
+                            className="ems-icon"
+                        />
 
-                        <span>Settings</span>
+                        <span>
+                            Settings
+                        </span>
 
                     </NavLink>
 
@@ -280,15 +348,24 @@ function Sidebar() {
                 <div className="ems-admin-profile">
 
                     <div className="admin-avatar">
-                        <CIcon icon={cilUser} size="lg" />
+
+                        <CIcon
+                            icon={cilUser}
+                            size="lg"
+                        />
+
                     </div>
 
                     <div className="flex-grow-1">
+
                         <h6 className="mb-0 fw-semibold">
                             Admin User
                         </h6>
 
-                        <small>Administrator</small>
+                        <small>
+                            Administrator
+                        </small>
+
                     </div>
 
                     <span className="online-dot"></span>
@@ -300,6 +377,7 @@ function Sidebar() {
         </CSidebar>
 
     );
+
 }
 
 export default Sidebar;

@@ -2,7 +2,46 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
+import {
+    CButton,
+    CCard,
+    CCardBody,
+    CCardHeader,
+    CCol,
+    CRow,
+    CSpinner
+} from "@coreui/react";
+
 import { getEmployeeById } from "../services/employeeService";
+
+import "./EmployeeDetail.css";
+
+
+// Reusable Information Item
+
+const InfoItem = ({ icon, label, value }) => (
+
+    <div className="employee-info-item">
+
+        <div className="employee-info-icon">
+            <i className={`bi ${icon}`}></i>
+        </div>
+
+        <div className="employee-info-content">
+
+            <div className="employee-info-label">
+                {label}
+            </div>
+
+            <div className="employee-info-value">
+                {value || "N/A"}
+            </div>
+
+        </div>
+
+    </div>
+);
+
 
 function EmployeeDetail() {
 
@@ -17,102 +56,74 @@ function EmployeeDetail() {
     // Backend Base URL
     const API_BASE_URL = "http://localhost:8080";
 
+
     // Fetch Employee Details
+
     useEffect(() => {
+
+        let active = true;
 
         const fetchEmployee = async () => {
 
             setLoading(true);
             setError("");
+            setEmployee(null);
             setPhotoError(false);
 
             try {
 
                 const response = await getEmployeeById(id);
 
-                setEmployee(response.data);
+                if (active) {
+                    setEmployee(response.data);
+                }
 
             } catch (err) {
 
                 console.error("EMPLOYEE DETAIL ERROR:", err);
 
-                setError(
-                    err.response?.data?.message ||
-                    err.response?.data?.error ||
-                    "Unable to load employee details."
-                );
+                if (active) {
+
+                    setError(
+                        err.response?.data?.message ||
+                        err.response?.data?.error ||
+                        "Unable to load employee details."
+                    );
+
+                }
 
             } finally {
 
-                setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
 
             }
         };
 
         fetchEmployee();
 
+        return () => {
+            active = false;
+        };
+
     }, [id]);
 
-    // Loading
-    if (loading) {
 
-        return (
-            <div className="container-fluid py-5 text-center">
+    // Navigation Functions
 
-                <div className="spinner-border text-primary"></div>
+    const handleBack = () => {
+        navigate("/employee-list");
+    };
 
-                <p className="mt-2">
-                    Loading employee profile...
-                </p>
+    const handleEdit = () => {
+        navigate(`/employee/edit-employee/${employee.id}`);
+    };
 
-            </div>
-        );
-    }
 
-    // Error
-    if (error) {
+    // Employee Initials
 
-        return (
-            <div className="container-fluid py-4">
-
-                <div className="alert alert-danger">
-                    {error}
-                </div>
-
-                <button
-                    className="btn btn-secondary"
-                    onClick={() => navigate("/employee-list")}
-                >
-                    Back to Employee List
-                </button>
-
-            </div>
-        );
-    }
-
-    // Employee Not Found
-    if (!employee) {
-
-        return (
-            <div className="container-fluid py-4">
-
-                <div className="alert alert-warning">
-                    Employee not found.
-                </div>
-
-                <button
-                    className="btn btn-secondary"
-                    onClick={() => navigate("/employee-list")}
-                >
-                    Back to Employee List
-                </button>
-
-            </div>
-        );
-    }
-
-    // Generate Employee Initials
-    const initials = employee.name
+    const initials = employee?.name
         ? employee.name
             .trim()
             .split(/\s+/)
@@ -122,23 +133,29 @@ function EmployeeDetail() {
             .toUpperCase()
         : "EM";
 
+
     // Profile Photo URL
-    const profilePhotoUrl = employee.profilePhoto
+
+    const profilePhotoUrl = employee?.profilePhoto
         ? `${API_BASE_URL}${employee.profilePhoto}`
         : null;
 
+
     // Format Salary
-    const formattedSalary = employee.salary != null &&
-    employee.salary !== ""
-        ? Number(employee.salary).toLocaleString("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 2
-        })
-        : "N/A";
+
+    const formattedSalary =
+        employee?.salary != null && employee.salary !== ""
+            ? Number(employee.salary).toLocaleString("en-IN", {
+                style: "currency",
+                currency: "INR",
+                maximumFractionDigits: 2
+            })
+            : "N/A";
+
 
     // Format Joining Date
-    const formattedDate = employee.joiningDate
+
+    const formattedDate = employee?.joiningDate
         ? new Date(employee.joiningDate + "T00:00:00")
             .toLocaleDateString("en-IN", {
                 day: "2-digit",
@@ -147,103 +164,172 @@ function EmployeeDetail() {
             })
         : "N/A";
 
+    // Loading State
+
+    if (loading) {
+
+        return (
+
+            <div className="employee-detail-page text-center py-5">
+
+                <CSpinner color="primary" />
+
+                <p className="text-body-secondary mt-3">
+                    Loading employee profile...
+                </p>
+
+            </div>
+
+        );
+    }
+
+
+    // Error / Employee Not Found State
+
+    if (error || !employee) {
+
+        return (
+
+            <div className="employee-detail-page">
+
+                <CCard className="border-0 shadow-sm">
+
+                    <CCardBody className="text-center py-5">
+
+                        <div className="employee-empty-icon mb-3">
+
+                            <i className={`bi ${
+                                error
+                                    ? "bi-exclamation-circle"
+                                    : "bi-person-x"
+                            }`}></i>
+
+                        </div>
+
+                        <h5 className="fw-bold">
+                            {error ? "Something Went Wrong" : "Employee Not Found"}
+                        </h5>
+
+                        <p className="text-body-secondary">
+                            {error || "The requested employee does not exist."}
+                        </p>
+
+                        <CButton
+                            color="primary"
+                            onClick={handleBack}
+                        >
+                            <i className="bi bi-arrow-left me-2"></i>
+                            Back to Employee List
+                        </CButton>
+
+                    </CCardBody>
+
+                </CCard>
+
+            </div>
+
+        );
+    }
+
+
     return (
 
-        <div className="container-fluid py-3">
+        <div className="employee-detail-page container-fluid px-0">
 
             {/* Page Header */}
 
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
                 <div>
 
-                    <h2 className="fw-bold mb-1">
-                        Employee Profile
-                    </h2>
+                    <div className="d-flex align-items-center gap-2 mb-2">
 
-                    <p className="text-muted mb-0">
-                        View complete employee information
+                        <i className="bi bi-house-door text-primary"></i>
+
+                        <span className="text-body-secondary small">
+                            Dashboard / Employees / Employee Profile
+                        </span>
+
+                    </div>
+
+                    <h3 className="fw-bold mb-1">
+                        Employee Profile
+                    </h3>
+
+                    <p className="text-body-secondary mb-0">
+                        View complete employee information and employment details.
                     </p>
 
                 </div>
 
-                <button
-                    className="btn btn-outline-secondary"
-                    onClick={() => navigate("/employee-list")}
+                <CButton
+                    color="secondary"
+                    variant="outline"
+                    onClick={handleBack}
                 >
+                    <i className="bi bi-arrow-left me-2"></i>
                     Back to List
-                </button>
+                </CButton>
 
             </div>
 
 
-            {/* Profile Header */}
+            {/* Employee Profile Header */}
 
-            <div className="card border-0 shadow-sm mb-4">
+            <CCard className="border-0 shadow-sm employee-profile-card mb-4">
 
-                <div className="card-body p-4">
+                <CCardBody className="p-3 p-md-4">
 
-                    <div className="row align-items-center">
+                    <CRow className="align-items-center g-3">
 
-                        <div className="col-md-8">
+                        <CCol md={8}>
 
-                            <div className="d-flex align-items-center">
+                            <div className="d-flex align-items-center gap-3 flex-wrap">
 
-                                {/* Employee Profile Photo */}
+                                {/* Employee Photo */}
 
-                                {profilePhotoUrl && !photoError ? (
+                                <div className="employee-detail-avatar">
 
-                                    <img
-                                        src={profilePhotoUrl}
-                                        alt={employee.name || "Employee"}
-                                        className="rounded-circle me-4 border"
-                                        style={{
-                                            width: "85px",
-                                            height: "85px",
-                                            minWidth: "85px",
-                                            objectFit: "cover"
-                                        }}
-                                        onError={() => setPhotoError(true)}
-                                    />
+                                    {profilePhotoUrl && !photoError ? (
 
-                                ) : (
+                                        <img
+                                            src={profilePhotoUrl}
+                                            alt={employee.name || "Employee"}
+                                            onError={() => setPhotoError(true)}
+                                        />
 
-                                    <div
-                                        className="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center me-4 fw-bold"
-                                        style={{
-                                            width: "85px",
-                                            height: "85px",
-                                            minWidth: "85px",
-                                            fontSize: "28px"
-                                        }}
-                                    >
-                                        {initials}
-                                    </div>
+                                    ) : (
 
-                                )}
+                                        <span>{initials}</span>
+
+                                    )}
+
+                                </div>
 
 
-                                {/* Employee Name */}
+                                {/* Employee Details */}
 
-                                <div>
+                                <div className="employee-profile-info">
 
                                     <h3 className="fw-bold mb-1">
                                         {employee.name || "N/A"}
                                     </h3>
 
-                                    <p className="text-muted mb-2">
+                                    <p className="text-body-secondary mb-2">
                                         Employee ID: #{employee.id}
                                     </p>
 
                                     <div className="d-flex flex-wrap gap-2">
 
-                                        <span className="badge bg-success">
+                                        <span className="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                            <i className="bi bi-check-circle me-1"></i>
                                             Employee
                                         </span>
 
                                         {employee.designation && (
 
-                                            <span className="badge bg-primary">
+                                            <span className="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                                <i className="bi bi-briefcase me-1"></i>
                                                 {employee.designation}
                                             </span>
 
@@ -255,289 +341,293 @@ function EmployeeDetail() {
 
                             </div>
 
-                        </div>
+                        </CCol>
 
 
                         {/* Edit Button */}
 
-                        <div className="col-md-4 text-md-end mt-3 mt-md-0">
+                        <CCol md={4} className="text-md-end">
 
-                            <button
-                                className="btn btn-primary"
-                                onClick={() => navigate(
-                                    `/employee/edit-employee/${employee.id}`
-                                )}
+                            <CButton
+                                color="primary"
+                                onClick={handleEdit}
                             >
                                 <i className="bi bi-pencil-square me-2"></i>
                                 Edit Employee
-                            </button>
+                            </CButton>
 
-                        </div>
+                        </CCol>
 
-                    </div>
+                    </CRow>
 
-                </div>
+                </CCardBody>
 
-            </div>
+            </CCard>
 
 
             {/* Summary Cards */}
 
-            <div className="row g-3 mb-4">
+            <CRow className="g-3 mb-4">
 
                 {/* Department */}
 
-                <div className="col-md-4">
+                <CCol md={4}>
 
-                    <div className="card border-0 shadow-sm h-100">
+                    <CCard className="border-0 shadow-sm employee-summary-card h-100">
 
-                        <div className="card-body">
+                        <CCardBody className="d-flex align-items-center gap-3">
 
-                            <p className="text-muted mb-2">
-                                Department
-                            </p>
+                            <div className="summary-icon department-icon">
+                                <i className="bi bi-diagram-3"></i>
+                            </div>
 
-                            <h5 className="fw-bold mb-0">
-                                {employee.department || "N/A"}
-                            </h5>
+                            <div>
 
-                        </div>
+                                <p className="text-body-secondary small mb-1">
+                                    Department
+                                </p>
 
-                    </div>
+                                <h5 className="fw-bold mb-0">
+                                    {employee.department || "N/A"}
+                                </h5>
 
-                </div>
+                            </div>
+
+                        </CCardBody>
+
+                    </CCard>
+
+                </CCol>
 
 
                 {/* Monthly Salary */}
 
-                <div className="col-md-4">
+                <CCol md={4}>
 
-                    <div className="card border-0 shadow-sm h-100">
+                    <CCard className="border-0 shadow-sm employee-summary-card h-100">
 
-                        <div className="card-body">
+                        <CCardBody className="d-flex align-items-center gap-3">
 
-                            <p className="text-muted mb-2">
-                                Monthly Salary
-                            </p>
+                            <div className="summary-icon salary-icon">
+                                <i className="bi bi-currency-rupee"></i>
+                            </div>
 
-                            <h5 className="fw-bold text-success mb-0">
-                                {formattedSalary}
-                            </h5>
+                            <div>
 
-                        </div>
+                                <p className="text-body-secondary small mb-1">
+                                    Monthly Salary
+                                </p>
 
-                    </div>
+                                <h5 className="fw-bold text-success mb-0">
+                                    {formattedSalary}
+                                </h5>
 
-                </div>
+                            </div>
+
+                        </CCardBody>
+
+                    </CCard>
+
+                </CCol>
 
 
                 {/* Joining Date */}
 
-                <div className="col-md-4">
+                <CCol md={4}>
 
-                    <div className="card border-0 shadow-sm h-100">
+                    <CCard className="border-0 shadow-sm employee-summary-card h-100">
 
-                        <div className="card-body">
+                        <CCardBody className="d-flex align-items-center gap-3">
 
-                            <p className="text-muted mb-2">
-                                Joining Date
-                            </p>
+                            <div className="summary-icon joining-icon">
+                                <i className="bi bi-calendar-check"></i>
+                            </div>
 
-                            <h5 className="fw-bold mb-0">
-                                {formattedDate}
-                            </h5>
+                            <div>
 
-                        </div>
+                                <p className="text-body-secondary small mb-1">
+                                    Joining Date
+                                </p>
 
-                    </div>
+                                <h6 className="fw-bold mb-0">
+                                    {formattedDate}
+                                </h6>
 
-                </div>
+                            </div>
 
-            </div>
+                        </CCardBody>
 
+                    </CCard>
+
+                </CCol>
+
+            </CRow>
 
             {/* Personal Information */}
 
-            <div className="card border-0 shadow-sm mb-4">
+            <CCard className="border-0 shadow-sm mb-4 employee-information-card">
 
-                <div className="card-header bg-white py-3">
+                <CCardHeader className="bg-body border-bottom p-3">
 
-                    <h5 className="fw-bold mb-0">
-                        Personal Information
-                    </h5>
+                    <div className="d-flex align-items-center gap-3">
 
-                </div>
-
-                <div className="card-body p-4">
-
-                    <div className="row">
-
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Full Name
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {employee.name || "N/A"}
-                            </p>
-
+                        <div className="employee-section-icon">
+                            <i className="bi bi-person-lines-fill"></i>
                         </div>
 
+                        <div>
+                            <h5 className="fw-bold mb-1">
+                                Personal Information
+                            </h5>
 
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Email Address
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {employee.email || "N/A"}
-                            </p>
-
-                        </div>
-
-
-                        <div className="col-md-6 mb-2">
-
-                            <label className="text-muted small">
-                                Phone Number
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {employee.phone || "N/A"}
-                            </p>
-
+                            <small className="text-body-secondary">
+                                Employee personal and contact details
+                            </small>
                         </div>
 
                     </div>
 
-                </div>
+                </CCardHeader>
 
-            </div>
+                <CCardBody className="p-3 p-md-4">
+
+                    <CRow className="g-4">
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-person"
+                                label="Full Name"
+                                value={employee.name}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-envelope"
+                                label="Email Address"
+                                value={employee.email}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-telephone"
+                                label="Phone Number"
+                                value={employee.phone}
+                            />
+                        </CCol>
+
+                    </CRow>
+
+                </CCardBody>
+
+            </CCard>
 
 
             {/* Job Information */}
 
-            <div className="card border-0 shadow-sm mb-4">
+            <CCard className="border-0 shadow-sm mb-4 employee-information-card">
 
-                <div className="card-header bg-white py-3">
+                <CCardHeader className="bg-body border-bottom p-3">
 
-                    <h5 className="fw-bold mb-0">
-                        Job Information
-                    </h5>
+                    <div className="d-flex align-items-center gap-3">
 
-                </div>
-
-                <div className="card-body p-4">
-
-                    <div className="row">
-
-                        {/* Employee ID */}
-
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Employee ID
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                #{employee.id}
-                            </p>
-
+                        <div className="employee-section-icon">
+                            <i className="bi bi-building"></i>
                         </div>
 
+                        <div>
+                            <h5 className="fw-bold mb-1">
+                                Job Information
+                            </h5>
 
-                        {/* Department */}
-
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Department
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {employee.department || "N/A"}
-                            </p>
-
-                        </div>
-
-
-                        {/* Designation */}
-
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Designation
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {employee.designation || "N/A"}
-                            </p>
-
-                        </div>
-
-
-                        {/* Joining Date */}
-
-                        <div className="col-md-6 mb-4">
-
-                            <label className="text-muted small">
-                                Joining Date
-                            </label>
-
-                            <p className="fw-semibold mb-0">
-                                {formattedDate}
-                            </p>
-
-                        </div>
-
-
-                        {/* Monthly Salary */}
-
-                        <div className="col-md-6 mb-2">
-
-                            <label className="text-muted small">
-                                Monthly Salary
-                            </label>
-
-                            <p className="fw-semibold text-success mb-0">
-                                {formattedSalary}
-                            </p>
-
+                            <small className="text-body-secondary">
+                                Employee designation and employment details
+                            </small>
                         </div>
 
                     </div>
 
-                </div>
+                </CCardHeader>
 
-            </div>
+                <CCardBody className="p-3 p-md-4">
+
+                    <CRow className="g-4">
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-hash"
+                                label="Employee ID"
+                                value={`#${employee.id}`}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-diagram-3"
+                                label="Department"
+                                value={employee.department}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-briefcase"
+                                label="Designation"
+                                value={employee.designation}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-calendar-event"
+                                label="Joining Date"
+                                value={formattedDate}
+                            />
+                        </CCol>
+
+                        <CCol md={6}>
+                            <InfoItem
+                                icon="bi-currency-rupee"
+                                label="Monthly Salary"
+                                value={formattedSalary}
+                            />
+                        </CCol>
+
+                    </CRow>
+
+                </CCardBody>
+
+            </CCard>
 
 
             {/* Bottom Actions */}
 
             <div className="d-flex justify-content-end gap-2 mb-4">
 
-                <button
-                    className="btn btn-secondary"
-                    onClick={() => navigate("/employee-list")}
+                <CButton
+                    color="secondary"
+                    variant="outline"
+                    onClick={handleBack}
                 >
+                    <i className="bi bi-arrow-left me-2"></i>
                     Back to Employee List
-                </button>
+                </CButton>
 
-                <button
-                    className="btn btn-primary"
-                    onClick={() => navigate(
-                        `/employee/edit-employee/${employee.id}`
-                    )}
+                <CButton
+                    color="primary"
+                    onClick={handleEdit}
                 >
+                    <i className="bi bi-pencil-square me-2"></i>
                     Edit Employee
-                </button>
+                </CButton>
 
             </div>
 
         </div>
+
     );
+
 }
 
 export default EmployeeDetail;
