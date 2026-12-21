@@ -46,6 +46,7 @@ const Dashboard = () => {
         presentToday: 0,
         absentToday: 0,
         onLeaveToday: 0,
+        notMarkedToday: 0,
         attendancePercentage: 0,
     });
 
@@ -209,12 +210,12 @@ const Dashboard = () => {
 
         const total = attendance.totalEmployees || totalEmployees;
 
-        if (total <= 0) {
-            return 0;
-        }
+        if (total <= 0) return 0;
 
-        return Math.min((value / total) * 100, 100);
-
+        return Math.min(
+            100,
+            Math.max(0, (value / total) * 100)
+        );
     };
 
     return (
@@ -404,16 +405,39 @@ const Dashboard = () => {
 
                         <CCardHeader className="bg-transparent border-0 py-3">
 
-                            <h5 className="fw-bold mb-0">
+                            <div className="d-flex justify-content-between align-items-center">
 
-                                <CIcon
-                                    icon={cilChart}
-                                    className="me-2 text-success"
-                                />
+                                <h5 className="fw-bold mb-0">
 
-                                Today's Attendance
+                                    <CIcon
+                                        icon={cilChart}
+                                        className="me-2 text-success"
+                                    />
 
-                            </h5>
+                                    Today's Attendance
+
+                                </h5>
+
+                                <CButton
+                                    color="light"
+                                    size="sm"
+                                    onClick={async () => {
+                                        try {
+                                            const response = await getTodayAttendance();
+                                            setAttendance(response.data);
+                                            setAttendanceError("");
+                                        } catch (e) {
+                                            setAttendanceError(
+                                                "Unable to refresh attendance."
+                                            );
+                                        }
+                                    }}
+                                >
+                                    <CIcon icon={cilClock} className="me-1" />
+                                    Refresh
+                                </CButton>
+
+                            </div>
 
                         </CCardHeader>
 
@@ -435,15 +459,15 @@ const Dashboard = () => {
 
                                 <>
 
+                                    {/* ATTENDANCE PERCENTAGE */}
+
                                     <div className="text-center mb-4">
 
                                         <h1
                                             className="fw-bold text-success"
                                             style={{ fontSize: "48px" }}
                                         >
-
                                             {attendance.attendancePercentage}%
-
                                         </h1>
 
                                         <p className="text-body-secondary">
@@ -457,13 +481,8 @@ const Dashboard = () => {
                                     <div className="mb-3">
 
                                         <div className="d-flex justify-content-between mb-2">
-
                                             <span>Present</span>
-
-                                            <strong>
-                                                {attendance.presentToday}
-                                            </strong>
-
+                                            <strong>{attendance.presentToday}</strong>
                                         </div>
 
                                         <CProgress
@@ -478,13 +497,8 @@ const Dashboard = () => {
                                     <div className="mb-3">
 
                                         <div className="d-flex justify-content-between mb-2">
-
                                             <span>Absent</span>
-
-                                            <strong>
-                                                {attendance.absentToday}
-                                            </strong>
-
+                                            <strong>{attendance.absentToday}</strong>
                                         </div>
 
                                         <CProgress
@@ -496,21 +510,32 @@ const Dashboard = () => {
 
                                     {/* ON LEAVE */}
 
-                                    <div>
+                                    <div className="mb-3">
 
                                         <div className="d-flex justify-content-between mb-2">
-
                                             <span>On Leave</span>
-
-                                            <strong>
-                                                {attendance.onLeaveToday}
-                                            </strong>
-
+                                            <strong>{attendance.onLeaveToday}</strong>
                                         </div>
 
                                         <CProgress
                                             color="warning"
                                             value={getPercentage(attendance.onLeaveToday)}
+                                        />
+
+                                    </div>
+
+                                    {/* NOT MARKED */}
+
+                                    <div className="mb-3">
+
+                                        <div className="d-flex justify-content-between mb-2">
+                                            <span>Not Marked</span>
+                                            <strong>{attendance.notMarkedToday ?? 0}</strong>
+                                        </div>
+
+                                        <CProgress
+                                            color="secondary"
+                                            value={getPercentage(attendance.notMarkedToday ?? 0)}
                                         />
 
                                     </div>
@@ -524,6 +549,7 @@ const Dashboard = () => {
                     </CCard>
 
                 </CCol>
+
 
             </CRow>
 

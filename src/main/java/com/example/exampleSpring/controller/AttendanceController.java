@@ -4,6 +4,8 @@ import com.example.exampleSpring.service.AttendanceService;
 import com.example.exampleSpring.dto.AttendanceSummaryDTO;
 import com.example.exampleSpring.dto.AttendanceRequestDTO;
 import com.example.exampleSpring.entity.Attendance;
+import java.util.List;
+import com.example.exampleSpring.dto.AttendanceResponseDTO;
 
 import org.springframework.web.bind.annotation.*;
 
@@ -32,5 +34,25 @@ public class AttendanceController {
             @RequestBody AttendanceRequestDTO request) {
 
         return attendanceService.markAttendance(request);
+    }
+
+    // Employee Attendance History
+    @GetMapping("/employee/{employeeId}")
+    public List<AttendanceResponseDTO> getEmployeeAttendance(
+            @PathVariable Integer employeeId) {
+
+        return attendanceService.getEmployeeAttendance(employeeId);
+    }
+
+    // Monthly Attendance
+    @GetMapping("/monthly/{employeeId}")
+    public List<AttendanceResponseDTO> getMonthlyAttendance(
+            @PathVariable Integer employeeId,
+            @RequestParam int year,
+            @RequestParam int month) {
+
+        return attendanceService.getMonthlyAttendance(
+                employeeId, year, month
+        );
     }
 }

@@ -6,6 +6,7 @@ public class AttendanceSummaryDTO {
     private long presentToday;
     private long absentToday;
     private long onLeaveToday;
+    private long notMarkedToday;
 
     private double attendancePercentage;
 
@@ -15,12 +16,14 @@ public class AttendanceSummaryDTO {
             long presentToday,
             long absentToday,
             long onLeaveToday,
+            long notMarkedToday,
             double attendancePercentage) {
 
         this.totalEmployees = totalEmployees;
         this.presentToday = presentToday;
         this.absentToday = absentToday;
         this.onLeaveToday = onLeaveToday;
+        this.notMarkedToday = notMarkedToday;
         this.attendancePercentage = attendancePercentage;
     }
 
@@ -39,6 +42,10 @@ public class AttendanceSummaryDTO {
 
     public long getOnLeaveToday() {
         return onLeaveToday;
+    }
+
+    public long getNotMarkedToday() {
+        return notMarkedToday;
     }
 
     public double getAttendancePercentage() {

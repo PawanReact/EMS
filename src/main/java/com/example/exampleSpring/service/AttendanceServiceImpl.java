@@ -1,7 +1,9 @@
+
 package com.example.exampleSpring.service;
 
 import com.example.exampleSpring.dto.AttendanceSummaryDTO;
 import com.example.exampleSpring.dto.AttendanceRequestDTO;
+import com.example.exampleSpring.dto.AttendanceResponseDTO;
 
 import com.example.exampleSpring.entity.Attendance;
 import com.example.exampleSpring.entity.AttendanceStatus;
@@ -11,10 +13,15 @@ import com.example.exampleSpring.repository.AttendanceRepository;
 import com.example.exampleSpring.repository.EmployeeRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
+@Transactional
 public class AttendanceServiceImpl implements AttendanceService {
 
     private final AttendanceRepository attendanceRepository;
@@ -30,35 +37,49 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     // Get Today's Attendance Summary
     @Override
+    @Transactional(readOnly = true)
     public AttendanceSummaryDTO getTodayAttendance() {
 
         LocalDate today = LocalDate.now();
 
+        // Total employees
         long totalEmployees = employeeRepository.count();
 
+        // Present employees
         long presentToday =
                 attendanceRepository.countByAttendanceDateAndStatus(
                         today,
                         AttendanceStatus.PRESENT
                 );
 
+        // Absent employees
+        long absentToday =
+                attendanceRepository.countByAttendanceDateAndStatus(
+                        today,
+                        AttendanceStatus.ABSENT
+                );
+
+        // Employees on leave
         long onLeaveToday =
                 attendanceRepository.countByAttendanceDateAndStatus(
                         today,
                         AttendanceStatus.ON_LEAVE
                 );
 
-        long absentToday = Math.max(
+        // Total marked attendance
+        long markedToday =
+                attendanceRepository.countByAttendanceDate(today);
+
+        // Not marked employees
+        long notMarkedToday = Math.max(
                 0,
-                totalEmployees - presentToday - onLeaveToday
+                totalEmployees - markedToday
         );
 
-        double attendancePercentage = 0;
-
-        if (totalEmployees > 0) {
-            attendancePercentage =
-                    (presentToday * 100.0) / totalEmployees;
-        }
+        // Attendance percentage
+        double attendancePercentage = totalEmployees == 0
+                ? 0.0
+                : (presentToday * 100.0) / totalEmployees;
 
         attendancePercentage =
                 Math.round(attendancePercentage * 100.0) / 100.0;
@@ -68,19 +89,22 @@ public class AttendanceServiceImpl implements AttendanceService {
                 presentToday,
                 absentToday,
                 onLeaveToday,
+                notMarkedToday,
                 attendancePercentage
         );
     }
 
-    // Mark Employee Attendance
+    // Mark or Update Employee Attendance
     @Override
     public Attendance markAttendance(AttendanceRequestDTO request) {
 
-        if (request.getEmployeeId() == null ||
+        if (request == null ||
+                request.getEmployeeId() == null ||
                 request.getAttendanceDate() == null ||
                 request.getStatus() == null) {
 
-            throw new IllegalArgumentException(
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
                     "Employee ID, Date and Status are required"
             );
         }
@@ -88,15 +112,17 @@ public class AttendanceServiceImpl implements AttendanceService {
         Employee employee = employeeRepository.findById(
                 request.getEmployeeId()
         ).orElseThrow(() ->
-                new RuntimeException("Employee not found")
+                new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Employee not found"
+                )
         );
 
         LocalDate date = request.getAttendanceDate();
 
         Attendance attendance = attendanceRepository
                 .findByEmployeeIdAndAttendanceDate(
-                        employee.getId(),
-                        date
+                        employee.getId(), date
                 )
                 .orElse(new Attendance());
 
@@ -105,5 +131,77 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setStatus(request.getStatus());
 
         return attendanceRepository.save(attendance);
+    }
+
+    // Employee Attendance History
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttendanceResponseDTO> getEmployeeAttendance(
+            Integer employeeId) {
+
+        if (!employeeRepository.existsById(employeeId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Employee not found"
+            );
+        }
+
+        return attendanceRepository.findByEmployeeId(employeeId)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // Monthly Attendance Report
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttendanceResponseDTO> getMonthlyAttendance(
+            Integer employeeId,
+            int year,
+            int month) {
+
+        if (!employeeRepository.existsById(employeeId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Employee not found"
+            );
+        }
+
+        if (month < 1 || month > 12 || year < 1) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid year or month"
+            );
+        }
+
+        LocalDate startDate = LocalDate.of(year, month, 1);
+
+        LocalDate endDate = startDate.withDayOfMonth(
+                startDate.lengthOfMonth()
+        );
+
+        return attendanceRepository
+                .findByEmployeeIdAndAttendanceDateBetween(
+                        employeeId, startDate, endDate
+                )
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+    // Convert Attendance Entity to DTO
+    private AttendanceResponseDTO convertToDTO(
+            Attendance attendance) {
+
+        Employee employee = attendance.getEmployee();
+
+        return new AttendanceResponseDTO(
+                attendance.getId(),
+                employee.getId(),
+                employee.getName(),
+                employee.getDepartment(),
+                attendance.getAttendanceDate(),
+                attendance.getStatus()
+        );
     }
 }
