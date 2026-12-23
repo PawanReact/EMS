@@ -1,5 +1,5 @@
-
 import React, { useState } from 'react';
+import { registerUser } from '../api/authApi';
 
 import {
     CButton,
@@ -11,10 +11,28 @@ import {
     CFormCheck,
     CFormInput,
     CFormSelect,
+    CInputGroup,
+    CInputGroupText,
     CRow,
+    CAlert
 } from '@coreui/react';
 
+import CIcon from '@coreui/icons-react';
+
+import {
+    cilPeople,
+    cilUser,
+    cilEnvelopeClosed,
+    cilPhone,
+    cilLockLocked,
+    cilLocationPin,
+    cilShieldAlt,
+    cilChart
+} from '@coreui/icons';
+
 import { Link, useNavigate } from 'react-router-dom';
+
+import './Registration.css';
 
 function Registration() {
 
@@ -30,264 +48,620 @@ function Registration() {
         city: '',
         state: '',
         zip: '',
-        role: 'Admin',
+        role: 'Employee',
     });
 
+    const [loading, setLoading] = useState(false);
+
     const [agree, setAgree] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [error, setError] = useState('');
 
     const handleChange = (e) => {
+
         const { name, value } = e.target;
 
-        setFormData({
-            ...formData,
-            [name]: value,
-        });
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        setError('');
     };
 
-    const handleRegister = (e) => {
+
+    const handleRegister = async (e) => {
+
         e.preventDefault();
 
+        setError('');
+
+        // Step 1: Password Validation
         if (formData.password !== formData.confirmPassword) {
-            alert('Password and Confirm Password do not match');
+
+            setError('Password and Confirm Password do not match');
+
             return;
         }
 
+        // Step 2: Minimum Password Length
+        if (formData.password.length < 8) {
+
+            setError('Password must contain at least 8 characters');
+
+            return;
+        }
+
+        // Step 3: Terms Validation
         if (!agree) {
-            alert('Please accept Terms and Conditions');
+
+            setError('Please accept Terms and Conditions');
+
             return;
         }
 
-        console.log('Registration Data:', formData);
+        // Step 4: Prepare API Request Data
+        const registrationData = {
 
-        // Connect your registration API here.
+            name: formData.name.trim(),
 
-        alert('Registration form submitted successfully');
+            email: formData.email.trim(),
 
-        navigate('/login');
+            mobile: formData.mobile.trim(),
+
+            password: formData.password,
+
+            address: formData.address.trim(),
+
+            city: formData.city.trim(),
+
+            state: formData.state,
+
+            zip: formData.zip.trim()
+
+        };
+
+        try {
+
+            setLoading(true);
+
+            // Step 5: Call Registration API
+            const response = await registerUser(registrationData);
+
+            // Step 6: Success Message
+            alert(response.message);
+
+            // Step 7: Navigate to Login
+            navigate('/login');
+
+        } catch (error) {
+
+            console.error('Registration Error:', error);
+
+            const message =
+                error.response?.data?.message ||
+                'Registration failed. Please try again.';
+
+            setError(message);
+
+        } finally {
+
+            setLoading(false);
+
+        }
     };
+
 
     return (
 
-        <div className="bg-body-tertiary min-vh-100 d-flex align-items-center py-4">
+        <div className="registration-page">
 
-            <CContainer>
+            <CContainer fluid className="registration-container">
 
-                <CRow className="justify-content-center">
+                <CRow className="registration-row">
 
-                    <CCol md={10} lg={8} xl={7}>
+                    {/* LEFT BRANDING SECTION */}
 
-                        <CCard className="shadow border-0">
+                    <CCol lg={4} className="registration-left">
 
-                            <CCardBody className="p-4 p-md-5">
+                        <div className="registration-brand">
 
-                                {/* Header */}
-                                <div className="text-center mb-4">
+                            <div className="registration-logo">
+                                <CIcon icon={cilPeople} />
+                            </div>
 
-                                    <h2 className="fw-bold text-primary">
-                                        EMS Admin
-                                    </h2>
+                            <h2>EMS Portal</h2>
 
-                                    <h5 className="mt-3">
-                                        Create Your Account
-                                    </h5>
+                            <h3>
+                                Build Your
+                                <br />
+                                Workforce
+                                <br />
+                                Smarter.
+                            </h3>
 
-                                    <p className="text-body-secondary">
-                                        Register to access Employee Management System
+                            <p>
+                                Join our Employee Management System
+                                and simplify your organization's
+                                workforce management.
+                            </p>
+
+                            <div className="registration-features">
+
+                                <div className="registration-feature">
+                                    <CIcon icon={cilPeople} />
+                                    <span>Smart Employee Management</span>
+                                </div>
+
+                                <div className="registration-feature">
+                                    <CIcon icon={cilChart} />
+                                    <span>Performance Monitoring</span>
+                                </div>
+
+                                <div className="registration-feature">
+                                    <CIcon icon={cilShieldAlt} />
+                                    <span>Secure Account Access</span>
+                                </div>
+
+                            </div>
+
+                            <div className="registration-footer">
+                                © 2026 EMS Portal. All rights reserved.
+                            </div>
+
+                        </div>
+
+                    </CCol>
+
+                    {/* RIGHT FORM SECTION */}
+
+                    <CCol lg={8} className="registration-right">
+
+                        <CCard className="registration-card border-0">
+
+                            <CCardBody>
+
+                                {/* HEADER */}
+
+                                <div className="registration-header">
+
+                                    <div className="registration-mobile-logo">
+                                        <CIcon icon={cilPeople} />
+                                    </div>
+
+                                    <span className="registration-label">
+                                        GET STARTED
+                                    </span>
+
+                                    <h3>Create Your Account</h3>
+
+                                    <p>
+                                        Fill in your details to create
+                                        your EMS account.
                                     </p>
 
                                 </div>
 
-                                <CForm className="row g-3" onSubmit={handleRegister}>
 
-                                    {/* Full Name */}
-                                    <CCol md={6}>
+                                {/* ERROR MESSAGE */}
 
-                                        <CFormInput
-                                            label="Full Name"
-                                            name="name"
-                                            placeholder="Enter full name"
-                                            value={formData.name}
-                                            onChange={handleChange}
-                                            required
-                                        />
+                                {error && (
 
-                                    </CCol>
+                                    <CAlert
+                                        color="danger"
+                                        dismissible
+                                        onClose={() => setError('')}
+                                    >
+                                        {error}
+                                    </CAlert>
 
-                                    {/* Email */}
-                                    <CCol md={6}>
+                                )}
 
-                                        <CFormInput
-                                            type="email"
-                                            label="Email Address"
-                                            name="email"
-                                            placeholder="Enter email"
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            required
-                                        />
 
-                                    </CCol>
+                                <CForm onSubmit={handleRegister}>
 
-                                    {/* Mobile */}
-                                    <CCol md={6}>
+                                    {/* PERSONAL INFORMATION */}
 
-                                        <CFormInput
-                                            type="tel"
-                                            label="Mobile Number"
-                                            name="mobile"
-                                            placeholder="Enter mobile number"
-                                            value={formData.mobile}
-                                            onChange={handleChange}
-                                            required
-                                        />
+                                    <div className="registration-section-title">
 
-                                    </CCol>
+                                        <span className="section-icon">
+                                            <CIcon icon={cilUser} />
+                                        </span>
 
-                                    {/* Role */}
-                                    <CCol md={6}>
+                                        <div>
+                                            <h5>Personal Information</h5>
+                                            <p>Enter your basic details</p>
+                                        </div>
 
-                                        <CFormSelect
-                                            label="Account Role"
-                                            name="role"
-                                            value={formData.role}
-                                            onChange={handleChange}
-                                        >
-                                            <option value="Admin">Admin</option>
-                                            <option value="HR">HR</option>
-                                            <option value="Employee">Employee</option>
-                                        </CFormSelect>
+                                    </div>
 
-                                    </CCol>
 
-                                    {/* Password */}
-                                    <CCol md={6}>
+                                    <CRow className="g-3">
 
-                                        <CFormInput
-                                            type="password"
-                                            label="Password"
-                                            name="password"
-                                            placeholder="Enter password"
-                                            value={formData.password}
-                                            onChange={handleChange}
-                                            minLength={8}
-                                            required
-                                        />
+                                        {/* NAME */}
 
-                                    </CCol>
+                                        <CCol md={6}>
 
-                                    {/* Confirm Password */}
-                                    <CCol md={6}>
+                                            <label className="registration-field-label">
+                                                Full Name
+                                            </label>
 
-                                        <CFormInput
-                                            type="password"
-                                            label="Confirm Password"
-                                            name="confirmPassword"
-                                            placeholder="Confirm password"
-                                            value={formData.confirmPassword}
-                                            onChange={handleChange}
-                                            minLength={8}
-                                            required
-                                        />
+                                            <CInputGroup className="registration-input">
 
-                                    </CCol>
+                                                <CInputGroupText>
+                                                    <CIcon icon={cilUser} />
+                                                </CInputGroupText>
 
-                                    {/* Address */}
-                                    <CCol xs={12}>
+                                                <CFormInput
+                                                    type="text"
+                                                    name="name"
+                                                    placeholder="Enter full name"
+                                                    value={formData.name}
+                                                    onChange={handleChange}
+                                                    autoComplete="name"
+                                                    required
+                                                />
 
-                                        <CFormInput
-                                            label="Address"
-                                            name="address"
-                                            placeholder="Enter your address"
-                                            value={formData.address}
-                                            onChange={handleChange}
-                                        />
+                                            </CInputGroup>
 
-                                    </CCol>
+                                        </CCol>
 
-                                    {/* City */}
-                                    <CCol md={5}>
 
-                                        <CFormInput
-                                            label="City"
-                                            name="city"
-                                            placeholder="Enter city"
-                                            value={formData.city}
-                                            onChange={handleChange}
-                                        />
+                                        {/* EMAIL */}
 
-                                    </CCol>
+                                        <CCol md={6}>
 
-                                    {/* State */}
-                                    <CCol md={4}>
+                                            <label className="registration-field-label">
+                                                Email Address
+                                            </label>
 
-                                        <CFormSelect
-                                            label="State"
-                                            name="state"
-                                            value={formData.state}
-                                            onChange={handleChange}
-                                        >
-                                            <option value="">Choose State</option>
-                                            <option value="Delhi">Delhi</option>
-                                            <option value="Uttar Pradesh">Uttar Pradesh</option>
-                                            <option value="Haryana">Haryana</option>
-                                            <option value="Maharashtra">Maharashtra</option>
-                                            <option value="Rajasthan">Rajasthan</option>
-                                            <option value="Bihar">Bihar</option>
-                                        </CFormSelect>
+                                            <CInputGroup className="registration-input">
 
-                                    </CCol>
+                                                <CInputGroupText>
+                                                    <CIcon icon={cilEnvelopeClosed} />
+                                                </CInputGroupText>
 
-                                    {/* Zip */}
-                                    <CCol md={3}>
+                                                <CFormInput
+                                                    type="email"
+                                                    name="email"
+                                                    placeholder="name@example.com"
+                                                    value={formData.email}
+                                                    onChange={handleChange}
+                                                    autoComplete="email"
+                                                    required
+                                                />
 
-                                        <CFormInput
-                                            label="PIN Code"
-                                            name="zip"
-                                            placeholder="PIN Code"
-                                            value={formData.zip}
-                                            onChange={handleChange}
-                                        />
+                                            </CInputGroup>
 
-                                    </CCol>
+                                        </CCol>
 
-                                    {/* Terms */}
-                                    <CCol xs={12}>
+
+                                        {/* MOBILE */}
+
+                                        <CCol md={6}>
+
+                                            <label className="registration-field-label">
+                                                Mobile Number
+                                            </label>
+
+                                            <CInputGroup className="registration-input">
+
+                                                <CInputGroupText>
+                                                    <CIcon icon={cilPhone} />
+                                                </CInputGroupText>
+
+                                                <CFormInput
+                                                    type="tel"
+                                                    name="mobile"
+                                                    placeholder="Enter mobile number"
+                                                    value={formData.mobile}
+                                                    onChange={handleChange}
+                                                    autoComplete="tel"
+                                                    required
+                                                />
+
+                                            </CInputGroup>
+
+                                        </CCol>
+
+
+                                        {/* ROLE */}
+
+                                        <CCol md={6}>
+
+                                            <label className="registration-field-label">
+                                                Account Role
+                                            </label>
+
+                                            <CFormSelect
+                                                className="registration-select"
+                                                name="role"
+                                                value={formData.role}
+                                                onChange={handleChange}
+                                            >
+                                                <option value="Admin">Admin</option>
+                                                <option value="HR">HR</option>
+                                                <option value="Employee">Employee</option>
+                                            </CFormSelect>
+
+                                        </CCol>
+
+                                    </CRow>
+
+
+                                    {/* ACCOUNT SECURITY */}
+
+                                    <div className="registration-section-title mt-4">
+
+                                        <span className="section-icon">
+                                            <CIcon icon={cilLockLocked} />
+                                        </span>
+
+                                        <div>
+                                            <h5>Account Security</h5>
+                                            <p>Create a secure password</p>
+                                        </div>
+
+                                    </div>
+
+
+                                    <CRow className="g-3">
+
+                                        {/* PASSWORD */}
+
+                                        <CCol md={6}>
+
+                                            <label className="registration-field-label">
+                                                Password
+                                            </label>
+
+                                            <CInputGroup className="registration-input">
+
+                                                <CInputGroupText>
+                                                    <CIcon icon={cilLockLocked} />
+                                                </CInputGroupText>
+
+                                                <CFormInput
+                                                    type={showPassword ? 'text' : 'password'}
+                                                    name="password"
+                                                    placeholder="Create password"
+                                                    value={formData.password}
+                                                    onChange={handleChange}
+                                                    autoComplete="new-password"
+                                                    minLength={8}
+                                                    required
+                                                />
+
+                                                <CInputGroupText
+                                                    className="registration-toggle"
+                                                    role="button"
+                                                    onClick={() =>
+                                                        setShowPassword(!showPassword)
+                                                    }
+                                                >
+                                                    {showPassword ? 'Hide' : 'Show'}
+                                                </CInputGroupText>
+
+                                            </CInputGroup>
+
+                                            <small className="field-hint">
+                                                Minimum 8 characters
+                                            </small>
+
+                                        </CCol>
+
+
+                                        {/* CONFIRM PASSWORD */}
+
+                                        <CCol md={6}>
+
+                                            <label className="registration-field-label">
+                                                Confirm Password
+                                            </label>
+
+                                            <CInputGroup className="registration-input">
+
+                                                <CInputGroupText>
+                                                    <CIcon icon={cilLockLocked} />
+                                                </CInputGroupText>
+
+                                                <CFormInput
+                                                    type={showConfirmPassword ? 'text' : 'password'}
+                                                    name="confirmPassword"
+                                                    placeholder="Confirm password"
+                                                    value={formData.confirmPassword}
+                                                    onChange={handleChange}
+                                                    autoComplete="new-password"
+                                                    minLength={8}
+                                                    required
+                                                />
+
+                                                <CInputGroupText
+                                                    className="registration-toggle"
+                                                    role="button"
+                                                    onClick={() =>
+                                                        setShowConfirmPassword(!showConfirmPassword)
+                                                    }
+                                                >
+                                                    {showConfirmPassword ? 'Hide' : 'Show'}
+                                                </CInputGroupText>
+
+                                            </CInputGroup>
+
+                                        </CCol>
+
+                                    </CRow>
+
+                                    {/* ADDRESS INFORMATION */}
+
+                                    <div className="registration-section-title mt-4">
+
+                                        <span className="section-icon">
+                                            <CIcon icon={cilLocationPin} />
+                                        </span>
+
+                                        <div>
+                                            <h5>Address Information</h5>
+                                            <p>Enter your location details</p>
+                                        </div>
+
+                                    </div>
+
+
+                                    <CRow className="g-3">
+
+                                        {/* ADDRESS */}
+
+                                        <CCol xs={12}>
+
+                                            <label className="registration-field-label">
+                                                Address
+                                            </label>
+
+                                            <CFormInput
+                                                name="address"
+                                                placeholder="Enter your address"
+                                                value={formData.address}
+                                                onChange={handleChange}
+                                                autoComplete="street-address"
+                                            />
+
+                                        </CCol>
+
+
+                                        {/* CITY */}
+
+                                        <CCol md={5}>
+
+                                            <label className="registration-field-label">
+                                                City
+                                            </label>
+
+                                            <CFormInput
+                                                name="city"
+                                                placeholder="Enter city"
+                                                value={formData.city}
+                                                onChange={handleChange}
+                                                autoComplete="address-level2"
+                                            />
+
+                                        </CCol>
+
+
+                                        {/* STATE */}
+
+                                        <CCol md={4}>
+
+                                            <label className="registration-field-label">
+                                                State
+                                            </label>
+
+                                            <CFormSelect
+                                                name="state"
+                                                className="registration-select"
+                                                value={formData.state}
+                                                onChange={handleChange}
+                                                autoComplete="address-level1"
+                                            >
+
+                                                <option value="">
+                                                    Choose State
+                                                </option>
+
+                                                <option value="Delhi">Delhi</option>
+                                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                                <option value="Haryana">Haryana</option>
+                                                <option value="Maharashtra">Maharashtra</option>
+                                                <option value="Rajasthan">Rajasthan</option>
+                                                <option value="Bihar">Bihar</option>
+
+                                            </CFormSelect>
+
+                                        </CCol>
+
+
+                                        {/* PIN */}
+
+                                        <CCol md={3}>
+
+                                            <label className="registration-field-label">
+                                                PIN Code
+                                            </label>
+
+                                            <CFormInput
+                                                name="zip"
+                                                placeholder="PIN Code"
+                                                value={formData.zip}
+                                                onChange={handleChange}
+                                                autoComplete="postal-code"
+                                            />
+
+                                        </CCol>
+
+                                    </CRow>
+
+
+                                    {/* TERMS */}
+
+                                    <div className="registration-terms mt-4">
 
                                         <CFormCheck
                                             id="terms"
-                                            label="I agree to the Terms and Conditions"
                                             checked={agree}
-                                            onChange={(e) => setAgree(e.target.checked)}
+                                            onChange={(e) =>
+                                                setAgree(e.target.checked)
+                                            }
+                                            label={
+                                                <>
+                                                    I agree to the
+                                                    {' '}
+                                                    <Link to="/terms">
+                                                        Terms and Conditions
+                                                    </Link>
+                                                </>
+                                            }
                                         />
 
-                                    </CCol>
+                                    </div>
 
-                                    {/* Register Button */}
-                                    <CCol xs={12}>
 
-                                        <CButton
-                                            type="submit"
-                                            color="primary"
-                                            className="w-100 py-2"
-                                        >
-                                            Create Account
-                                        </CButton>
+                                    {/* REGISTER BUTTON */}
 
-                                    </CCol>
+                                    <CButton
+                                        type="submit"
+                                        color="primary"
+                                        className="registration-button"
+                                        disabled={loading}
+                                    >
+                                        {loading ? 'Creating Account...' : 'Create My Account →'}
+                                    </CButton>
 
                                 </CForm>
 
-                                <hr className="my-4" />
 
-                                <div className="text-center">
+                                {/* LOGIN LINK */}
 
-                                    <span className="text-body-secondary">
+                                <div className="registration-login">
+
+                                    <span>
                                         Already have an account?
-                                    </span>{' '}
+                                    </span>
 
-                                    <Link to="/login" className="fw-semibold">
-                                        Login
+                                    <Link to="/login">
+                                        Sign In
                                     </Link>
+
+                                </div>
+
+
+                                {/* SECURITY FOOTER */}
+
+                                <div className="registration-security">
+
+                                    <CIcon icon={cilShieldAlt} />
+
+                                    Your information is protected and secure.
 
                                 </div>
 
@@ -302,6 +676,7 @@ function Registration() {
             </CContainer>
 
         </div>
+
     );
 }
 

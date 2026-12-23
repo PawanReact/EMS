@@ -55,4 +55,10 @@ public class AttendanceController {
                 employeeId, year, month
         );
     }
+
+    @GetMapping("/today/list")
+    public List<AttendanceResponseDTO> getTodayAttendanceList() {
+        return attendanceService.getTodayAttendanceList();
+    }
+
 }

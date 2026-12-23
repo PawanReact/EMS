@@ -76,6 +76,15 @@ public class AttendanceServiceImpl implements AttendanceService {
                 totalEmployees - markedToday
         );
 
+
+        // DEBUG LOGS
+        System.out.println("Total Employees: " + totalEmployees);
+        System.out.println("Present Today: " + presentToday);
+        System.out.println("Absent Today: " + absentToday);
+        System.out.println("On Leave Today: " + onLeaveToday);
+        System.out.println("Not Marked Today: " + notMarkedToday);
+
+
         // Attendance percentage
         double attendancePercentage = totalEmployees == 0
                 ? 0.0
@@ -120,17 +129,34 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         LocalDate date = request.getAttendanceDate();
 
+        System.out.println("========== ATTENDANCE DEBUG ==========");
+        System.out.println("Employee ID: " + request.getEmployeeId());
+
+        System.out.println("Request Date: " + request.getAttendanceDate());
+
+        System.out.println("Request Status: " + request.getStatus());
+
         Attendance attendance = attendanceRepository
                 .findByEmployeeIdAndAttendanceDate(
                         employee.getId(), date
                 )
                 .orElse(new Attendance());
 
+        System.out.println("Existing Attendance ID: " + attendance.getId());
+
         attendance.setEmployee(employee);
         attendance.setAttendanceDate(date);
         attendance.setStatus(request.getStatus());
 
-        return attendanceRepository.save(attendance);
+        Attendance saved = attendanceRepository.save(attendance);
+
+        System.out.println("Saved Attendance ID: " + saved.getId());
+
+        System.out.println("Saved Attendance Status: " + saved.getStatus());
+
+        System.out.println("======================================");
+
+        return saved;
     }
 
     // Employee Attendance History
@@ -203,5 +229,17 @@ public class AttendanceServiceImpl implements AttendanceService {
                 attendance.getAttendanceDate(),
                 attendance.getStatus()
         );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AttendanceResponseDTO> getTodayAttendanceList() {
+
+        LocalDate today = LocalDate.now();
+
+        return attendanceRepository.findByAttendanceDate(today)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
     }
 }

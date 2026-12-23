@@ -1,16 +1,20 @@
+
 package com.example.exampleSpring.config;
+
+import com.example.exampleSpring.service.CustomUserDetailsService;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpStatus;
+
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.web.SecurityFilterChain;
-
-// Add these two imports
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -21,13 +25,22 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-    // Password Encoder Bean
+    private final CustomUserDetailsService customUserDetailsService;
+
+    public SecurityConfig(
+            CustomUserDetailsService customUserDetailsService) {
+
+        this.customUserDetailsService = customUserDetailsService;
+    }
+
+    // 1. Password Encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
+
         return new BCryptPasswordEncoder();
     }
 
-    // CORS Configuration
+    // 2. CORS Configuration
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
@@ -38,21 +51,14 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedMethods(
-                List.of(
-                        "GET",
-                        "POST",
-                        "PUT",
-                        "DELETE",
-                        "PATCH",
-                        "OPTIONS"
-                )
+                List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
         );
 
         configuration.setAllowedHeaders(
-                List.of("*")
+                List.of("Content-Type", "X-CSRF-TOKEN")
         );
 
-        configuration.setAllowCredentials(false);
+        configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
@@ -62,27 +68,100 @@ public class SecurityConfig {
         return source;
     }
 
-    // Security Configuration
+    // 3. Spring Security Configuration
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
         http
+
+                // CORS
                 .cors(cors -> cors
                         .configurationSource(corsConfigurationSource())
                 )
 
-                .csrf(csrf -> csrf.disable())
-
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
+                // CSRF Protection
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(
+                                new HttpSessionCsrfTokenRepository()
+                        )
                 )
 
-                .formLogin(form -> form.disable())
+                // Custom User Details Service
+                .userDetailsService(customUserDetailsService)
 
-                .httpBasic(basic -> basic.disable())
+                // Authorization
+                .authorizeHttpRequests(auth -> auth
 
-                .logout(logout -> logout.disable());
+                        .requestMatchers(
+                                "/login",
+                                "/register",
+                                "/api/csrf",
+                                "/api/auth/register"
+                        ).permitAll()
+
+                        .requestMatchers("/api/admin/**")
+                        .hasRole("ADMIN")
+
+                        .anyRequest().authenticated()
+                )
+
+                // Login Configuration
+                .formLogin(form -> form
+
+                        .loginProcessingUrl("/api/auth/login")
+
+                        .usernameParameter("email")
+
+                        .successHandler((request, response, authentication) -> {
+
+                            response.setStatus(200);
+                            response.setContentType("application/json");
+
+                            response.getWriter().write(
+                                    "{\"message\":\"Login successful\"}"
+                            );
+                        })
+
+                        .failureHandler((request, response, exception) -> {
+
+                            response.setStatus(401);
+                            response.setContentType("application/json");
+
+                            response.getWriter().write(
+                                    "{\"message\":\"Invalid email or password\"}"
+                            );
+                        })
+
+                        .permitAll()
+                )
+
+                // Logout Configuration
+                .logout(logout -> logout
+
+                        .logoutUrl("/api/auth/logout")
+
+                        .logoutSuccessHandler((request, response, authentication) -> {
+
+                            response.setStatus(HttpStatus.OK.value());
+                        })
+
+                        .invalidateHttpSession(true)
+
+                        .clearAuthentication(true)
+
+                        .deleteCookies("JSESSIONID")
+                )
+
+                // Return 401 instead of redirect for unauthenticated requests
+                .exceptionHandling(ex -> ex
+
+                        .authenticationEntryPoint(
+                                new HttpStatusEntryPoint(
+                                        HttpStatus.UNAUTHORIZED
+                                )
+                        )
+                );
 
         return http.build();
     }

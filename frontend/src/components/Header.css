@@ -177,13 +177,14 @@
 .dropdown-user-info {
     padding: 8px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     gap: 5px;
 }
 
 .dropdown-user-info strong {
     font-size: 13px;
     color: #343a40;
+    display: block;
 }
 
 .dropdown-user-info small {

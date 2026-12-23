@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from "react";
 
 import {
@@ -41,6 +40,7 @@ import {
 
 import {
     getTodayAttendance,
+    getTodayAttendanceList,
     markAttendance
 } from "../services/attendanceService.js";
 
@@ -51,7 +51,17 @@ import {
 
 const Attendance = () => {
 
-    const today = new Date().toISOString().split("T")[0];
+    const getLocalDate = () => {
+        const date = new Date();
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    };
+
+    const today = getLocalDate();
 
     // Employee States
     const [employees, setEmployees] = useState([]);
@@ -91,6 +101,7 @@ const Attendance = () => {
 
 
     // Fetch Dashboard Data
+
     const fetchData = async () => {
 
         try {
@@ -100,32 +111,57 @@ const Attendance = () => {
 
             const [
                 employeeResponse,
-                attendanceResponse
+                attendanceResponse,
+                attendanceListResponse
             ] = await Promise.all([
                 getAllEmployees(),
-                getTodayAttendance()
+                getTodayAttendance(),
+                getTodayAttendanceList()
             ]);
 
-            setEmployees(employeeResponse.data);
+            console.log("Employees:", employeeResponse.data);
+            console.log("Summary:", attendanceResponse.data);
+            console.log("Attendance List:", attendanceListResponse.data);
 
+            const employeeList = employeeResponse.data;
+            const attendanceList = attendanceListResponse.data;
+
+            const updatedEmployees = employeeList.map(employee => {
+
+                const attendance = attendanceList.find(
+                    item => Number(item.employeeId) === Number(employee.id)
+                );
+
+                return {
+                    ...employee,
+                    attendanceStatus: attendance
+                        ? attendance.status
+                        : "NOT_MARKED"
+                };
+
+            });
+
+            console.log("Updated Employees:", updatedEmployees);
+
+            setEmployees(updatedEmployees);
             setSummary(attendanceResponse.data);
 
         } catch (err) {
 
-            console.error("Attendance API Error:", err);
+            console.log("ERROR:", err);
+            console.log("MESSAGE:", err.message);
+            console.log("STATUS:", err.response?.status);
+            console.log("DATA:", err.response?.data);
 
-            setError(
-                err.response?.data?.message ||
-                "Unable to load attendance data."
-            );
+            setError("Unable to load attendance data.");
 
         } finally {
 
             setLoading(false);
 
         }
-
     };
+
 
 
     // Initial API Call
@@ -156,16 +192,12 @@ const Attendance = () => {
             setSaving(true);
             setMessage("");
 
-            await markAttendance({
-
+            const response = await markAttendance({
                 employeeId: Number(form.employeeId),
-
                 attendanceDate: form.attendanceDate,
-
                 status: form.status
-
             });
-
+            console.log("Attendance Update Response:", response.data);
             setVisible(false);
 
             setForm({

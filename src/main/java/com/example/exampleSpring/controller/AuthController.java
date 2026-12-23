@@ -1,65 +1,110 @@
-
 package com.example.exampleSpring.controller;
 
+import com.example.exampleSpring.dto.RegistrationRequestDTO;
 import com.example.exampleSpring.entity.User;
+import com.example.exampleSpring.repository.UserRepository;
 import com.example.exampleSpring.service.AuthService;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import jakarta.validation.Valid;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
-@Controller
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final UserRepository userRepository;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            UserRepository userRepository) {
+
         this.authService = authService;
+        this.userRepository = userRepository;
     }
 
-    // Open Login Page
-    @GetMapping("/login")
-    public String loginPage() {
-        return "login";
-    }
-
-    // Open Registration Page
-    @GetMapping("/register")
-    public String registerPage() {
-        return "register";
-    }
-
-    // Register User
-
-    @PostMapping("/api/auth/register")
-    public String registerUser(
-            @RequestParam String name,
-            @RequestParam String email,
-            @RequestParam String password,
-            Model model) {
+    // Register New User
+    @PostMapping("/register")
+    public ResponseEntity<?> registerUser(
+            @Valid @RequestBody RegistrationRequestDTO request) {
 
         try {
-            User user = new User();
 
-            user.setName(name);
-            user.setEmail(email);
-            user.setPassword(password);
+            User savedUser = authService.registerUser(request);
 
-            authService.registerUser(user);
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(Map.of(
+                            "message", "Registration successful",
+                            "id", savedUser.getId(),
+                            "name", savedUser.getName(),
+                            "email", savedUser.getEmail()
+                    ));
 
-            model.addAttribute(
-                    "success",
-                    "Registration successful! Please login."
-            );
+        } catch (IllegalArgumentException e) {
 
-            return "redirect:/login?registered";
-
-        } catch (RuntimeException e) {
-
-            model.addAttribute("error", e.getMessage());
-
-            return "register";
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .body(Map.of(
+                            "message", e.getMessage()
+                    ));
         }
     }
 
+    // Get Current Logged-in User
+    @GetMapping("/me")
+    public ResponseEntity<?> getCurrentUser(
+            Authentication authentication) {
+
+        if (authentication == null ||
+                !authentication.isAuthenticated() ||
+                "anonymousUser".equals(authentication.getPrincipal())) {
+
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "message", "User is not authenticated"
+                    ));
+        }
+
+        User user = userRepository
+                .findByEmail(authentication.getName())
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "id", user.getId(),
+                        "name", user.getName(),
+                        "email", user.getEmail(),
+                        "role", user.getRole(),
+                        "authenticated", true
+                )
+        );
+    }
+
+    // Check Authentication Status
+    @GetMapping("/status")
+    public ResponseEntity<?> checkAuthStatus(
+            Authentication authentication) {
+
+        boolean authenticated =
+                authentication != null &&
+                        authentication.isAuthenticated() &&
+                        !"anonymousUser".equals(
+                                authentication.getPrincipal()
+                        );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "authenticated", authenticated
+                )
+        );
+    }
 }

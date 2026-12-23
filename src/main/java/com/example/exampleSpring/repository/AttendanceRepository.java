@@ -33,4 +33,6 @@ public interface AttendanceRepository
             LocalDate startDate,
             LocalDate endDate
     );
+
+    List<Attendance> findByAttendanceDate(LocalDate date);
 }
