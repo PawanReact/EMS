@@ -1,4 +1,3 @@
-
 package com.example.exampleSpring.entity;
 
 import jakarta.persistence.*;
